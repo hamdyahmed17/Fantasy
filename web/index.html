@@ -24,14 +24,14 @@
   <canvas id="confetti-canvas"></canvas>
 
   <!-- ================================================================= -->
-  <!-- HAUTE EDITORIAL NAVIGATION SYSTEM (SPACIOUS, ELEVATED, ARCHITECTURAL) -->
+  <!-- HAUTE EDITORIAL NAVIGATION SYSTEM (SPACIOUS, ELEVATED, UNCLUTTERED) -->
   <!-- ================================================================= -->
-  <header class=editorial-header>
-    <div class=header-inner>
+  <header class="editorial-header">
+    <div class="header-inner">
       
       <!-- Brand & Club Crest Identity -->
-      <div class=brand-crest-wrapper onclick="switchActiveView('view-home')">
-        <div class=crest-monogram>
+      <div class="brand-crest-wrapper" onclick="switchActiveView('view-home')">
+        <div class="crest-monogram">
           <svg viewBox="0 0 32 32" fill="none" class="crest-svg">
             <path d="M16 2L28 8V18C28 24.5 22.8 29.5 16 31C9.2 29.5 4 24.5 4 18V8L16 2Z" stroke="#F4F3EF" stroke-width="1.6" stroke-linejoin="round"/>
             <path d="M16 8L22 12V18C22 21.5 19.5 24.5 16 25.5C12.5 24.5 10 21.5 10 18V12L16 8Z" stroke="#C6F36A" stroke-width="1.4" stroke-linejoin="round"/>
@@ -40,7 +40,6 @@
         </div>
         <div class="brand-typography">
           <div class="brand-name">PITCHCRAFT</div>
-          <div class="brand-subline">HAUTE FOOTBALL ARCHITECTURE // ED. 26/27</div>
         </div>
       </div>
 
@@ -69,7 +68,7 @@
         </button>
       </nav>
 
-      <!-- Right Capital & Telemetry Dock -->
+      <!-- Right Capital & Telemetry Dock (Spacious, Zero Overlap) -->
       <div class="nav-telemetry-capsule">
         <div class="telemetry-item">
           <span class="ti-lbl">LIQUIDITY</span>
@@ -82,14 +81,11 @@
           <span class="ti-lbl">SCORE</span>
           <span class="ti-data" id="hud-score-text">0 <span class="unit-pts">PTS</span></span>
         </div>
+      </div>
 
-        <button class="btn-the-draft" id="btn-trigger-roulette">
-          <span class="draft-star">✦</span>
-          <span>The Draft</span>
-        </button>
-
-        <div class="backend-live-indicator" id="backend-status-badge">
-          <span class="live-dot"></span>
+      <!-- Hidden hook for backend status without visual clutter -->
+      <div style="display:none;" aria-hidden="true">
+        <div id="backend-status-badge">
           <span id="backend-status-text">Port 8080 Live</span>
         </div>
       </div>
@@ -538,6 +534,77 @@
             </div>
           </div>
 
+        </div>
+
+        <!-- FEATURE 3: THE VIP LUCKY WHEEL & HERITAGE DRAFT PAVILION -->
+        <div class="magazine-wheel-pavilion">
+          <div class="wheel-pavilion-split">
+            <div class="wheel-pavilion-info">
+              <div class="wheel-badge-row">
+                <span class="wheel-index">✦</span>
+                <span class="wheel-category">SPECIAL CASINO MINI-GAME</span>
+                <span class="wheel-tag-gold">100% COMPLIMENTARY SIGNING</span>
+              </div>
+              <h3 class="wheel-headline">The Lucky Wheel &bull; Heritage Draft</h3>
+              <p class="wheel-description">
+                Engage the algorithmic selection wheel to scout and award an uncontracted European football star directly to your roster. Zero budget deduction &bull; zero risk &bull; instant roster addition with full contract registration.
+              </p>
+              
+              <div class="wheel-prize-showcase">
+                <div class="wheel-prize-chip">
+                  <span class="wpc-star">★</span>
+                  <span class="wpc-name">Mohamed Salah</span>
+                  <span class="wpc-val">91 OVR</span>
+                </div>
+                <div class="wheel-prize-chip">
+                  <span class="wpc-star">★</span>
+                  <span class="wpc-name">Erling Haaland</span>
+                  <span class="wpc-val">91 OVR</span>
+                </div>
+                <div class="wheel-prize-chip">
+                  <span class="wpc-star">★</span>
+                  <span class="wpc-name">Vinicius Jr</span>
+                  <span class="wpc-val">90 OVR</span>
+                </div>
+                <div class="wheel-prize-chip">
+                  <span class="wpc-star">★</span>
+                  <span class="wpc-name">Kevin De Bruyne</span>
+                  <span class="wpc-val">90 OVR</span>
+                </div>
+              </div>
+
+              <div class="wheel-action-group">
+                <button class="btn-launch-wheel" id="btn-trigger-roulette">
+                  <span class="wheel-spin-icon">✦</span>
+                  <span>Spin The Lucky Wheel</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+                <span class="wheel-status-note">
+                  <span class="wheel-pulse-dot"></span>
+                  Free Daily Draft Spin Available Now
+                </span>
+              </div>
+            </div>
+
+            <!-- Stylized Decorative Interactive Preview Graphic -->
+            <div class="wheel-pavilion-visual" onclick="document.getElementById('btn-trigger-roulette').click()">
+              <div class="wheel-visual-disc">
+                <div class="wheel-visual-needle">▼</div>
+                <div class="wheel-visual-inner">
+                  <div class="wvi-slice s1"><span>SALAH</span></div>
+                  <div class="wvi-slice s2"><span>HAALAND</span></div>
+                  <div class="wvi-slice s3"><span>VINICIUS</span></div>
+                  <div class="wvi-slice s4"><span>DE BRUYNE</span></div>
+                  <div class="wvi-slice s5"><span>BELLINGHAM</span></div>
+                  <div class="wvi-slice s6"><span>MBAPPÉ</span></div>
+                </div>
+                <div class="wheel-visual-hub">
+                  <span>✦</span>
+                </div>
+              </div>
+              <div class="wheel-visual-hint">CLICK TO OPEN & SPIN</div>
+            </div>
+          </div>
         </div>
 
         <!-- FEATURE 4: MANAGERIAL COMMAND STRIP -->
@@ -1268,5 +1335,12 @@
   <div class="editorial-toast-shelf" id="toast-shelf"></div>
 
   <script src="app.js"></script>
+  <!-- Floating VIP Lucky Wheel Launcher Pill -->
+  <button class="floating-lucky-wheel-pill" id="btn-floating-draft" onclick="document.getElementById('btn-trigger-roulette').click()">
+    <span class="flw-icon">✦</span>
+    <span class="flw-text">Lucky Wheel</span>
+    <span class="flw-badge">FREE SPIN</span>
+  </button>
+
 </body>
 </html>
