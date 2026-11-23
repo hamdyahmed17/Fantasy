@@ -1,0 +1,6 @@
+# ID,NAME,LEAGUE
+1,Liverpool,Premier League
+2,Manchester City,Premier League
+3,Arsenal,Premier League
+4,Real Madrid,La Liga
+5,Barcelona,La Liga

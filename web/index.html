@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PITCHCRAFT — Haute Football & Fantasy Architecture</title>
+  
+  <!-- Apple Minimalism Typography System: Inter + Syne + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="pitchcraft-body">
+
+  <!-- Subtle Ambient Vignette & Fine Architectural Grid -->
+  <div class="ambient-mesh-canvas">
+    <div class="subtle-vignette"></div>
+    <div class="architectural-grid"></div>
+  </div>
+
+  <!-- Confetti Canvas for Championship Celebrations -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- ================================================================= -->
+  <!-- APPLE-MINIMALIST NAVIGATION (SLIM, PROPORTIONED, EXCLUSIVE) -->
+  <!-- ================================================================= -->
+  <header class="editorial-header">
+    <div class="header-inner">
+      
+      <!-- Brand & Club Crest Identity -->
+      <div class="brand-crest-wrapper" onclick="switchActiveView('view-home')">
+        <div class="crest-monogram">
+          <svg viewBox="0 0 32 32" fill="none" class="crest-svg">
+            <path d="M16 2L28 8V18C28 24.5 22.8 29.5 16 31C9.2 29.5 4 24.5 4 18V8L16 2Z" stroke="#F4F3EF" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M16 8L22 12V18C22 21.5 19.5 24.5 16 25.5C12.5 24.5 10 21.5 10 18V12L16 8Z" stroke="#C6F36A" stroke-width="1.4" stroke-linejoin="round"/>
+            <circle cx="16" cy="16" r="2" fill="#C6F36A"/>
+          </svg>
+        </div>
+        <div class="brand-typography">
+          <div class="brand-name">PITCHCRAFT</div>
+          <div class="brand-subline">HAUTE FOOTBALL &bull; ED. 26/27</div>
+        </div>
+      </div>
+
+      <!-- Spacious Floating Island Navigation Links -->
+      <nav class="nav-links-bar">
+        <button class="nav-link-btn active" data-view="view-home">
+          <span>Overview</span>
+        </button>
+        <button class="nav-link-btn" data-view="view-inventory">
+          <span>Player Inventory</span>
+          <span class="nav-counter-pill" id="nav-inventory-badge">0</span>
+        </button>
+        <button class="nav-link-btn" data-view="view-tactics">
+          <span>Tactical Arena</span>
+        </button>
+        <button class="nav-link-btn" data-view="view-market">
+          <span>Transfer Market</span>
+          <span class="nav-pulse-dot"></span>
+        </button>
+        <button class="nav-link-btn" data-view="view-podium">
+          <span>Championship</span>
+        </button>
+        <button class="nav-link-btn" data-view="view-matchday">
+          <span>Matchday Engine</span>
+          <span class="nav-badge-admin">ADMIN</span>
+        </button>
+      </nav>
+
+      <!-- Right Capital & Session Telemetry Island -->
+      <div class="nav-telemetry-capsule">
+        <div class="telemetry-item">
+          <span class="ti-lbl">LIQUIDITY</span>
+          <span class="ti-data lime-accent" id="hud-budget-text">$100,000</span>
+        </div>
+
+        <div class="telemetry-divider"></div>
+
+        <div class="telemetry-item">
+          <span class="ti-lbl">SCORE</span>
+          <span class="ti-data" id="hud-score-text">0 <span class="unit-pts">PTS</span></span>
+        </div>
+
+        <button class="btn-the-draft" id="btn-trigger-roulette">
+          <span class="draft-star">✦</span>
+          <span>The Draft</span>
+        </button>
+
+        <div class="backend-live-indicator" id="backend-status-badge">
+          <span class="live-dot"></span>
+          <span id="backend-status-text">Port 8080 Live</span>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ================================================================= -->
+  <!-- MAIN WORKSPACE VIEWS -->
+  <!-- ================================================================= -->
+  <main class="editorial-workspace">
+
+    <!-- =============================================================== -->
+    <!-- VIEW 1: HOMEPAGE / CINEMATIC EDITORIAL STAGE -->
+    <!-- =============================================================== -->
+    <section id="view-home" class="app-view active">
+      
+      <!-- 1. CINEMATIC HERO GRAND STAGE -->
+      <div class="cinematic-hero-stage">
+        
+        <!-- Large Architectural Background Marquee Typography -->
+        <div class="hero-bg-marquee" aria-hidden="true">
+          <span>PITCHCRAFT</span>
+        </div>
+
+        <!-- Atmospheric Anamorphic Glow & Crosshair Markings -->
+        <div class="hero-atmospheric-glow"></div>
+        <div class="hero-crosshair top-left"></div>
+        <div class="hero-crosshair top-right"></div>
+        <div class="hero-crosshair bottom-left"></div>
+        <div class="hero-crosshair bottom-right"></div>
+
+        <!-- Master Content Layer -->
+        <div class="cinematic-hero-content">
+          
+          <div class="hero-brand-curation">
+            <span class="curation-dot"></span>
+            <span class="curation-text">HAUTE FOOTBALL ARCHITECTURE &bull; SERIES 2026/27</span>
+            <span class="curation-tag">ALGORITHMIC INTELLIGENCE</span>
+          </div>
+
+          <!-- Oversized Editorial Headline Lockup -->
+          <h1 class="cinematic-headline">
+            <span class="headline-row-top">MASTER THE PITCH.</span>
+            <span class="headline-row-accent">TRANSCEND THE DATA.</span>
+          </h1>
+
+          <p class="cinematic-lead-text">
+            Where tactical precision converges with high finance. An exclusive fantasy arena 
+            engineered on algorithmic hash lookups, real-time dynamic valuations, and the 
+            timeless authority of European football heritage.
+          </p>
+
+          <div class="cinematic-cta-cluster">
+            <button class="btn-hero-primary" onclick="switchActiveView('view-inventory')">
+              <span>Enter Player Inventory</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+            <button class="btn-hero-tactics" onclick="switchActiveView('view-tactics')">
+              <span class="btn-tactics-glyph">✦</span>
+              <span>Deploy Tactical Formation</span>
+            </button>
+            <button class="btn-hero-ghost" onclick="switchActiveView('view-market')">
+              <span>Scout Transfer Exchange &rarr;</span>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Cinematic Cover Spotlight Monolith -->
+        <div class="hero-spotlight-monolith">
+          <div class="monolith-photo-stage">
+            <img 
+              src="https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1200&q=85" 
+              alt="Elite European Football Spotlight" 
+              class="monolith-player-image"
+              loading="eager"
+            >
+            <div class="monolith-light-flare"></div>
+            <div class="monolith-gradient-scrim"></div>
+
+            <!-- Spotlight Monograph Badge -->
+            <div class="monolith-spotlight-badge">
+              <div class="msb-ovr">91</div>
+              <div class="msb-info">
+                <span class="msb-role">CROWN ASSET</span>
+                <span class="msb-name">MOHAMED SALAH</span>
+              </div>
+            </div>
+
+            <!-- Monolith Live Telemetry Floating Pill -->
+            <div class="monolith-telemetry-tag">
+              <span class="mtt-dot"></span>
+              <span class="mtt-label">VALUATION:</span>
+              <span class="mtt-val">$24,000,000</span>
+              <span class="mtt-pts">+75 PTS</span>
+            </div>
+
+            <div class="monolith-coordinate-stamp">
+              <span>45°27'N 9°16'E &bull; SAN SIRO ARCHIVES</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 2. TELEMETRY BENTO SCULPTURE (REPLACING OLD REPETITIVE HORIZONTAL STRIPS) -->
+      <div class="telemetry-bento-section">
+        
+        <div class="section-editorial-header">
+          <div>
+            <span class="section-eyebrow lime-accent">REAL-TIME CLUB TELEMETRY</span>
+            <h2 class="section-title">Telemetry Matrix</h2>
+          </div>
+          <span class="section-subtext">Direct RAM data structure synchronization &bull; Port 8080 Active</span>
+        </div>
+
+        <div class="bento-matrix-grid">
+          
+          <!-- Bento Tile 1: Liquidity & Financial Fair Play -->
+          <div class="bento-card bento-liquidity" onclick="switchActiveView('view-tactics')">
+            <div class="bento-card-top">
+              <span class="bento-kpi-label">CAPITAL LIQUIDITY</span>
+              <span class="bento-pill-accent" id="budget-avail-percent">100% LIQUID</span>
+            </div>
+            <div class="bento-primary-metric" id="kpi-budget-display">$100,000</div>
+            <p class="bento-caption">Available liquidity reserve from initial $100K allocation. Subject to UEFA Fair Play audits.</p>
+            <div class="bento-gauge-track">
+              <div class="bento-gauge-fill" id="budget-burn-fill" style="width: 100%;"></div>
+            </div>
+            <div class="bento-card-footer">
+              <span>NET CASH: <strong id="stat-net-cash">$100,000</strong></span>
+              <span class="bento-link">Inspect Finance &rarr;</span>
+            </div>
+          </div>
+
+          <!-- Bento Tile 2: Roster Contracts & Tactical Starting XI -->
+          <div class="bento-card bento-roster" onclick="switchActiveView('view-inventory')">
+            <div class="bento-card-top">
+              <span class="bento-kpi-label">CLUB SQUAD DEPTH</span>
+              <span class="bento-pill-neutral">INVENTORY ASSETS</span>
+            </div>
+            <div class="bento-primary-metric lime-accent" id="kpi-squad-display">0 / 11</div>
+            <p class="bento-caption">Registered contracts in manager inventory. 5 Starters on pitch with bench reserves.</p>
+            <div class="bento-tactical-dots-mini">
+              <div class="tactical-dot-slot" title="Attack">▲</div>
+              <div class="tactical-dot-slot" title="Midfield">●</div>
+              <div class="tactical-dot-slot" title="Midfield">●</div>
+              <div class="tactical-dot-slot" title="Defense">■</div>
+              <div class="tactical-dot-slot" title="Goalkeeper">◆</div>
+            </div>
+            <div class="bento-card-footer">
+              <span>PLAN: <strong id="stat-current-formation">1-2-1 DIAMOND</strong></span>
+              <span class="bento-link">Manage Inventory &rarr;</span>
+            </div>
+          </div>
+
+          <!-- Bento Tile 3: Tournament Standing (PriorityQueue Heap) -->
+          <div class="bento-card bento-championship" onclick="switchActiveView('view-podium')">
+            <div class="bento-card-top">
+              <span class="bento-kpi-label">MAX-HEAP TOURNAMENT</span>
+              <span class="bento-pill-gold">€50,000 PURSE</span>
+            </div>
+            <div class="bento-primary-metric text-gold" id="kpi-rank-display">#5 / 5</div>
+            <p class="bento-caption">Real-time PriorityQueue leaderboard ranking. Champion receives the Golden Laurel trophy.</p>
+            <div class="bento-medal-crest">✦ 1ST PLACE TROPHY IN PLAY ✦</div>
+            <div class="bento-card-footer">
+              <span>TOTAL PTS: <strong id="hud-bento-score">0 PTS</strong></span>
+              <span class="bento-link">Inspect Podium &rarr;</span>
+            </div>
+          </div>
+
+          <!-- Bento Tile 4: Squad Valuation & Dynamic Delta -->
+          <div class="bento-card bento-valuation" onclick="switchActiveView('view-matchday')">
+            <div class="bento-card-top">
+              <span class="bento-kpi-label">PORTFOLIO VALUATION</span>
+              <span class="bento-pill-lime">+$1,000 / GOAL</span>
+            </div>
+            <div class="bento-primary-metric" id="kpi-valuation-display">$0</div>
+            <p class="bento-caption">Cumulative valuation of contracted assets. Dynamically rises with matchday goals.</p>
+            <div class="bento-val-sparkline">
+              <span class="sparkline-bar b1"></span>
+              <span class="sparkline-bar b2"></span>
+              <span class="sparkline-bar b3"></span>
+              <span class="sparkline-bar b4"></span>
+              <span class="sparkline-bar b5"></span>
+            </div>
+            <div class="bento-card-footer">
+              <span>SQUAD VALUE: <strong id="stat-squad-value" class="lime-accent">$0</strong></span>
+              <span class="bento-link">Match Engine &rarr;</span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- 3. LIVE MARKET EDITORIAL TICKER -->
+      <div class="editorial-ticker-bar">
+        <div class="ticker-prefix">
+          <span class="ticker-pulse-bullet"></span>
+          <span>MARKET WIRE</span>
+        </div>
+        <div class="ticker-viewport">
+          <div class="ticker-stream">
+            <span class="stream-item">MOHAMED SALAH &bull; LIVERPOOL FC &bull; €24,000,000 &bull; 75 FANTASY PTS</span>
+            <span class="stream-sep">/</span>
+            <span class="stream-item">ERLING HAALAND &bull; MANCHESTER CITY &bull; €15,000,000 &bull; 30 FANTASY PTS</span>
+            <span class="stream-sep">/</span>
+            <span class="stream-item">CHAMPIONSHIP PURSE &bull; 1ST PLACE WINS €50,000 + THE GOLDEN LAUREL</span>
+            <span class="stream-sep">/</span>
+            <span class="stream-item">UEFA FINANCIAL FAIR PLAY &bull; MAXIMUM 3 CONTRACTS PER CLUB</span>
+            <span class="stream-sep">/</span>
+            <span class="stream-item">VINICIUS JR &bull; REAL MADRID &bull; €14,500,000 &bull; 28 FANTASY PTS</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. ASYMMETRIC EDITORIAL SHOWCASE (REPLACING THE TRIPLE CARD LAYOUT) -->
+      <div class="editorial-magazine-portals">
+        
+        <div class="portal-card portal-primary-tactics" onclick="switchActiveView('view-tactics')">
+          <div class="portal-badge-row">
+            <span class="portal-number">01</span>
+            <span class="portal-category">TACTICAL COMMAND</span>
+          </div>
+          <div class="portal-content-main">
+            <h3 class="portal-title">Architectural Dark Pitch</h3>
+            <p class="portal-desc">
+              Experience total managerial autonomy. Seamlessly cycle between Diamond 1-2-1, Pyramidal 2-1-1, Twin Attackers 1-1-2, or full 11-a-side shapes with free drag-and-drop slot positioning.
+            </p>
+            <div class="portal-formation-preview-strip">
+              <span class="pfp-tag active">1-2-1 Diamond</span>
+              <span class="pfp-tag">2-1-1 Pyramid</span>
+              <span class="pfp-tag">1-1-2 Attack</span>
+              <span class="pfp-tag">2-2-0 Box</span>
+              <span class="pfp-tag">4-3-3 Total</span>
+            </div>
+          </div>
+          <div class="portal-action-bottom">
+            <span>Configure Pitch Lineup</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </div>
+
+        <div class="portal-card portal-inventory-vault" onclick="switchActiveView('view-inventory')">
+          <div class="portal-badge-row">
+            <span class="portal-number">02</span>
+            <span class="portal-category">MY CLUB</span>
+          </div>
+          <div class="portal-content-main">
+            <h3 class="portal-title">Player Inventory Vault</h3>
+            <p class="portal-desc">
+              Your centralized club directory. Inspect individual contract telemetry, rotate starters into bench depth, and maintain compliance with UEFA Financial Fair Play quotas.
+            </p>
+          </div>
+          <div class="portal-action-bottom">
+            <span>Inspect Owned Roster</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </div>
+
+        <div class="portal-card portal-market-exchange" onclick="switchActiveView('view-market')">
+          <div class="portal-badge-row">
+            <span class="portal-number">03</span>
+            <span class="portal-category">THE EXCHANGE</span>
+          </div>
+          <div class="portal-content-main">
+            <h3 class="portal-title">Premier Trading Floor</h3>
+            <p class="portal-desc">
+              Trade elite European stars with instant O(1) hash lookups, dynamic match valuations, and high-fashion editorial player portraiture.
+            </p>
+          </div>
+          <div class="portal-action-bottom">
+            <span>Explore Market</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </div>
+
+        <div class="portal-card portal-podium-championship" onclick="switchActiveView('view-podium')">
+          <div class="portal-badge-row">
+            <span class="portal-number">04</span>
+            <span class="portal-category">THE PODIUM</span>
+          </div>
+          <div class="portal-content-main">
+            <h3 class="portal-title">Max-Heap Championship</h3>
+            <p class="portal-desc">
+              Continuous tournament calculations via Java PriorityQueue. Monolithic pedestals honoring the top European fantasy managers.
+            </p>
+          </div>
+          <div class="portal-action-bottom">
+            <span>View Standings</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- VIEW: PLAYER INVENTORY (MY OWNED FOOTBALLERS & CLUB ROSTER) -->
+    <!-- =============================================================== -->
+    <section id="view-inventory" class="app-view">
+      <div class="inventory-view-container">
+
+        <!-- Top Architectural Inventory Banner -->
+        <div class="editorial-panel inventory-hero-panel">
+          <div class="inventory-hero-split">
+            <div>
+              <span class="panel-eyebrow lime-accent">CLUB ASSETS &bull; SQUAD DEPTH & INVENTORY</span>
+              <h2 class="inventory-master-title">Player Inventory</h2>
+              <p class="inventory-master-subtitle">
+                Complete directory of signed footballer contracts under your management. Manage squad depth, inspect player telemetry, swap starters with bench reserves, and customize your tactical plan.
+              </p>
+            </div>
+            <div class="inventory-hero-actions">
+              <button class="btn-apple-primary" onclick="switchActiveView('view-tactics')">
+                <span>Configure Pitch Plan</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+              <button class="btn-apple-secondary" onclick="switchActiveView('view-market')">
+                <span>Sign More Players</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Inventory Key Telemetry Ribbons -->
+          <div class="inventory-kpi-ribbon">
+            <div class="inv-kpi-cell">
+              <span class="inv-kpi-label">TOTAL CONTRACTS</span>
+              <span class="inv-kpi-value lime-accent" id="inv-total-count">0 / 11</span>
+            </div>
+            <div class="inv-kpi-divider"></div>
+            <div class="inv-kpi-cell">
+              <span class="inv-kpi-label">CLUB VALUATION</span>
+              <span class="inv-kpi-value" id="inv-squad-valuation">$0</span>
+            </div>
+            <div class="inv-kpi-divider"></div>
+            <div class="inv-kpi-cell">
+              <span class="inv-kpi-label">FANTASY POINTS</span>
+              <span class="inv-kpi-value" id="inv-total-points">0 PTS</span>
+            </div>
+            <div class="inv-kpi-divider"></div>
+            <div class="inv-kpi-cell">
+              <span class="inv-kpi-label">STARTING LINEUP</span>
+              <span class="inv-kpi-value" id="inv-starters-count">0 Players</span>
+            </div>
+            <div class="inv-kpi-divider"></div>
+            <div class="inv-kpi-cell">
+              <span class="inv-kpi-label">BENCH RESERVES</span>
+              <span class="inv-kpi-value" id="inv-bench-count">0 Reserves</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inventory Command Filter Bar -->
+        <div class="market-command-bar">
+          <div class="market-search-shell">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-svg-icon"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="inventory-search-field" placeholder="Filter owned players by name, club or league...">
+            <button class="clear-search-trigger" id="btn-reset-inv-search">&times;</button>
+          </div>
+
+          <div class="market-filters-row">
+            <div class="segment-filter-pills" id="inv-status-filter-group">
+              <button class="segment-pill-btn active" data-inv-status="ALL">All Contracts</button>
+              <button class="segment-pill-btn" data-inv-status="STARTERS">Pitch Starters</button>
+              <button class="segment-pill-btn" data-inv-status="BENCH">Bench Reserves</button>
+            </div>
+
+            <div class="segment-filter-pills" id="inv-pos-filter-group">
+              <button class="segment-pill-btn active" data-inv-pos="ALL">All Roles</button>
+              <button class="segment-pill-btn" data-inv-pos="FWD">Attack</button>
+              <button class="segment-pill-btn" data-inv-pos="MID">Midfield</button>
+              <button class="segment-pill-btn" data-inv-pos="DEF">Defense</button>
+              <button class="segment-pill-btn" data-inv-pos="GK">GK</button>
+            </div>
+
+            <div class="market-select-duo">
+              <select id="inventory-sort-select" class="apple-dropdown">
+                <option value="val-desc">Valuation: High to Low</option>
+                <option value="val-asc">Valuation: Low to High</option>
+                <option value="pts-desc">Fantasy Points: Highest</option>
+                <option value="goals-desc">Goals: Top Scorers</option>
+                <option value="name-asc">Name: Alphabetical</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Owned Players Inventory Cards Grid -->
+        <div class="player-trading-grid" id="inventory-cards-grid">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Empty Inventory State Placeholder -->
+        <div class="empty-inventory-state hidden" id="empty-inventory-state">
+          <div class="empty-glyph">✦</div>
+          <h3>Your Player Inventory Is Currently Empty</h3>
+          <p>You haven't signed any footballers yet. Scout elite contracts on the Transfer Market or spin the Heritage Draft Wheel to acquire talent.</p>
+          <div class="empty-inventory-actions">
+            <button class="btn-apple-primary" onclick="switchActiveView('view-market')">Browse Transfer Market</button>
+            <button class="btn-apple-secondary" onclick="document.getElementById('btn-trigger-roulette').click()">Spin Draft Wheel</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- VIEW 2: TACTICAL ARENA (SIGNATURE PITCH + SQUAD SIDEBAR) -->
+    <!-- =============================================================== -->
+    <section id="view-tactics" class="app-view">
+      <div class="arena-split-layout">
+
+        <!-- Left: Signature Dark Football Pitch -->
+        <div class="pitch-architectural-frame">
+          <div class="pitch-top-toolbar">
+            <div class="formation-metadata">
+              <span class="fmt-code" id="pitch-plan-coordinates">TACTICAL ARCHITECTURE &bull; 45°27'N 9°16'E</span>
+              <div class="formation-selector-wrapper">
+                <h2 class="fmt-title">Tactical Pitch</h2>
+                <div class="plan-dropdown-container">
+                  <span class="plan-label">Plan / Formation:</span>
+                  <select id="formation-plan-select" class="apple-dropdown plan-select">
+                    <option value="1-2-1">1-2-1 Diamond (1 DEF &bull; 2 MID &bull; 1 FWD)</option>
+                    <option value="2-1-1">2-1-1 Pyramid (2 DEF &bull; 1 MID &bull; 1 FWD)</option>
+                    <option value="1-1-2">1-1-2 Twin Attackers (1 DEF &bull; 1 MID &bull; 2 FWD)</option>
+                    <option value="2-2-0">2-2-0 High Press Box (2 DEF &bull; 2 MID &bull; 0 FWD)</option>
+                    <option value="1-3-0">1-3-0 Total Control (1 DEF &bull; 3 MID &bull; 0 FWD)</option>
+                    <option value="3-1-0">3-1-0 Iron Wall (3 DEF &bull; 1 MID &bull; 0 FWD)</option>
+                    <option value="4-3-3">4-3-3 Total Football (4 DEF &bull; 3 MID &bull; 3 FWD)</option>
+                    <option value="4-4-2">4-4-2 Classic Shape (4 DEF &bull; 4 MID &bull; 2 FWD)</option>
+                    <option value="3-5-2">3-5-2 Fluid Wingers (3 DEF &bull; 5 MID &bull; 2 FWD)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="formation-actions">
+              <button class="btn-micro-action btn-ghost-action" id="btn-smart-fill" title="Auto-assign best owned players to tactical plan">
+                <span>Smart Auto-Select</span>
+              </button>
+              <button class="btn-micro-action btn-ghost-action" id="btn-bench-all" title="Move all players to inventory bench">
+                <span>Bench All</span>
+              </button>
+              <button class="btn-micro-action btn-lime-action" id="btn-run-audit">
+                <span>Fair Play Audit</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- The Signature Dark Pitch Element -->
+          <div class="signature-dark-pitch">
+            
+            <!-- Pitch Turf Mowing Bands Pattern -->
+            <div class="pitch-turf-bands">
+              <div class="turf-stripe"></div>
+              <div class="turf-stripe"></div>
+              <div class="turf-stripe"></div>
+              <div class="turf-stripe"></div>
+              <div class="turf-stripe"></div>
+              <div class="turf-stripe"></div>
+              <div class="turf-stripe"></div>
+              <div class="turf-stripe"></div>
+            </div>
+
+            <!-- Pitch Geometric Markings (Crisp Minimalist Vector SVG) -->
+            <svg class="pitch-geometry-svg" viewBox="0 0 800 1100" preserveAspectRatio="none">
+              <!-- Outer Boundary -->
+              <rect x="30" y="30" width="740" height="1040" fill="none" stroke="rgba(244, 243, 239, 0.16)" stroke-width="1.8"/>
+              
+              <!-- Halfway Line -->
+              <line x1="30" y1="550" x2="770" y2="550" stroke="rgba(244, 243, 239, 0.16)" stroke-width="1.8"/>
+              
+              <!-- Center Circle & Spot -->
+              <circle cx="400" cy="550" r="110" fill="none" stroke="rgba(244, 243, 239, 0.16)" stroke-width="1.8"/>
+              <circle cx="400" cy="550" r="4" fill="#C6F36A"/>
+
+              <!-- Top Penalty Box (Opponent End) -->
+              <rect x="180" y="30" width="440" height="180" fill="none" stroke="rgba(244, 243, 239, 0.16)" stroke-width="1.8"/>
+              <rect x="280" y="30" width="240" height="65" fill="none" stroke="rgba(244, 243, 239, 0.16)" stroke-width="1.8"/>
+              <path d="M 330 210 A 100 100 0 0 0 470 210" fill="none" stroke="rgba(244, 243, 239, 0.16)" stroke-width="1.8"/>
+
+              <!-- Bottom Penalty Box (Our Defending End) -->
+              <rect x="180" y="890" width="440" height="180" fill="none" stroke="rgba(244, 243, 239, 0.16)" stroke-width="1.8"/>
+              <rect x="280" y="1005" width="240" height="65" fill="none" stroke="rgba(244, 243, 239, 0.16)" stroke-width="1.8"/>
+              <path d="M 330 890 A 100 100 0 0 1 470 890" fill="none" stroke="rgba(244, 243, 239, 0.16)" stroke-width="1.8"/>
+              
+              <!-- Defending Penalty Spot -->
+              <circle cx="400" cy="970" r="4" fill="rgba(244, 243, 239, 0.3)"/>
+              <circle cx="400" cy="130" r="4" fill="rgba(244, 243, 239, 0.3)"/>
+
+              <!-- Corner Arcs -->
+              <path d="M 30 50 A 20 20 0 0 0 50 30" fill="none" stroke="rgba(244, 243, 239, 0.16)" stroke-width="1.8"/>
+              <path d="M 770 50 A 20 20 0 0 1 750 30" fill="none" stroke="rgba(244, 243, 239, 0.16)" stroke-width="1.8"/>
+              <path d="M 30 1050 A 20 20 0 0 1 50 1070" fill="none" stroke="rgba(244, 243, 239, 0.16)" stroke-width="1.8"/>
+              <path d="M 770 1050 A 20 20 0 0 0 750 1070" fill="none" stroke="rgba(244, 243, 239, 0.16)" stroke-width="1.8"/>
+            </svg>
+
+            <!-- Tactical Formation Strata Rows -->
+            <div class="tactical-strata-overlay">
+              
+              <!-- 1. ATTACK ROW -->
+              <div class="strata-row strata-attack">
+                <div class="strata-caption">ATTACK</div>
+                <div class="strata-slots" id="slots-attack"></div>
+              </div>
+
+              <!-- 2. MIDFIELD ROW -->
+              <div class="strata-row strata-midfield">
+                <div class="strata-caption">MIDFIELD</div>
+                <div class="strata-slots" id="slots-midfield"></div>
+              </div>
+
+              <!-- 3. DEFENSE ROW -->
+              <div class="strata-row strata-defense">
+                <div class="strata-caption">DEFENSE</div>
+                <div class="strata-slots" id="slots-defense"></div>
+              </div>
+
+              <!-- 4. GOALKEEPER ROW -->
+              <div class="strata-row strata-gk">
+                <div class="strata-caption">GOALKEEPER</div>
+                <div class="strata-slots" id="slots-gk"></div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Right: Squad Management & Capital Telemetry -->
+        <div class="arena-sidebar-pane">
+          
+          <!-- Roster Lineup Module -->
+          <div class="editorial-panel roster-panel">
+            <div class="panel-header-strip">
+              <div>
+                <span class="panel-eyebrow">ROSTER COMPOSITION</span>
+                <h3 class="panel-title">Active Contracts</h3>
+              </div>
+              <span class="counter-capsule" id="roster-counter-badge">0 / 5 SIGNED</span>
+            </div>
+
+            <!-- Fair Play Diagnostic Notice -->
+            <div id="audit-alert-box" class="editorial-audit-box hidden"></div>
+
+            <div class="roster-table-container">
+              <table class="editorial-data-table" id="roster-data-table">
+                <thead>
+                  <tr>
+                    <th>FOOTBALLER</th>
+                    <th>POS</th>
+                    <th>VALUATION</th>
+                    <th>PTS</th>
+                    <th style="text-align: right;">ACTION</th>
+                  </tr>
+                </thead>
+                <tbody id="roster-tbody">
+                  <!-- Populated dynamically by JS -->
+                </tbody>
+              </table>
+
+              <div class="empty-roster-placeholder" id="empty-roster-state">
+                <div class="empty-glyph">✦</div>
+                <h4>Roster Awaiting Signings</h4>
+                <p>Deploy your $100,000 startup capital on the Transfer Market to build your starting diamond squad.</p>
+                <button class="btn-apple-secondary" onclick="switchActiveView('view-market')">
+                  Open Transfer Market
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bench Reserves Module -->
+          <div class="editorial-panel bench-panel">
+            <div class="panel-header-strip">
+              <div>
+                <span class="panel-eyebrow lime-accent">INVENTORY RESERVES</span>
+                <h3 class="panel-title">Bench Depth</h3>
+              </div>
+              <span class="counter-capsule" id="bench-counter-badge">0 BENCH</span>
+            </div>
+
+            <div class="roster-table-container">
+              <table class="editorial-data-table" id="bench-data-table">
+                <thead>
+                  <tr>
+                    <th>FOOTBALLER</th>
+                    <th>POS</th>
+                    <th>VALUATION</th>
+                    <th>PTS</th>
+                    <th style="text-align: right;">ACTION</th>
+                  </tr>
+                </thead>
+                <tbody id="bench-tbody">
+                  <!-- Populated dynamically by JS -->
+                </tbody>
+              </table>
+
+              <div class="empty-roster-placeholder" id="empty-bench-state">
+                <div class="empty-glyph">✦</div>
+                <h4>No Reserves on Bench</h4>
+                <p>Acquire extra footballers from the market to build squad depth and rotate tactics freely.</p>
+              </div>
+            </div>
+
+            <div style="padding: 12px 16px; border-top: 1px solid var(--border-hairline);">
+              <button class="btn-apple-secondary w-100" onclick="switchActiveView('view-inventory')">
+                <span>Open Full Player Inventory &rarr;</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Financial Capitalization Module -->
+          <div class="editorial-panel finance-panel">
+            <div class="panel-header-strip">
+              <div>
+                <span class="panel-eyebrow">FINANCIAL FAIR PLAY</span>
+                <h3 class="panel-title">Capital Telemetry</h3>
+              </div>
+              <span class="burn-percentage-text" id="budget-avail-percent">100% LIQUID</span>
+            </div>
+
+            <!-- Minimalist Capital Utilization Bar -->
+            <div class="capital-meter-track">
+              <div class="capital-meter-fill" id="budget-burn-fill" style="width: 100%;"></div>
+            </div>
+
+            <div class="capital-metrics-columns">
+              <div class="cm-column">
+                <span class="cm-label">CAPITAL CAP</span>
+                <span class="cm-val">$100,000</span>
+              </div>
+              <div class="cm-column">
+                <span class="cm-label">SQUAD VALUATION</span>
+                <span class="cm-val lime-accent" id="stat-squad-value">$0</span>
+              </div>
+              <div class="cm-column">
+                <span class="cm-label">NET LIQUIDITY</span>
+                <span class="cm-val" id="stat-net-cash">$100,000</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- VIEW 3: TRANSFER MARKET (PREMIUM FOOTBALL TRADING FLOOR) -->
+    <!-- =============================================================== -->
+    <section id="view-market" class="app-view">
+      <div class="market-view-container">
+
+        <!-- Minimalist Filter & Search Deck -->
+        <div class="market-command-bar">
+          
+          <!-- Search Input Field -->
+          <div class="market-search-shell">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-svg-icon"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="market-search-field" placeholder="Search by player name, club or league (e.g., Salah, Real Madrid, Premier League)...">
+            <button class="clear-search-trigger" id="btn-reset-search">&times;</button>
+          </div>
+
+          <!-- Position Segmented Control & Dropdowns -->
+          <div class="market-filters-row">
+            
+            <div class="segment-filter-pills" id="pos-filter-group">
+              <button class="segment-pill-btn active" data-pos="ALL">All Roles</button>
+              <button class="segment-pill-btn" data-pos="FWD">Attackers</button>
+              <button class="segment-pill-btn" data-pos="MID">Midfielders</button>
+              <button class="segment-pill-btn" data-pos="DEF">Defenders</button>
+              <button class="segment-pill-btn" data-pos="GK">Goalkeepers</button>
+            </div>
+
+            <div class="market-select-duo">
+              <select id="market-league-select" class="apple-dropdown">
+                <option value="ALL">All Leagues</option>
+                <option value="Premier League">Premier League</option>
+                <option value="La Liga">La Liga</option>
+              </select>
+
+              <select id="market-sort-select" class="apple-dropdown">
+                <option value="price-desc">Valuation: High to Low</option>
+                <option value="price-asc">Valuation: Low to High</option>
+                <option value="points-desc">Fantasy Score: Highest</option>
+                <option value="goals-desc">Goals: Top Scorers</option>
+              </select>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Editorial Player Cards Grid -->
+        <div class="player-trading-grid" id="market-cards-grid">
+          <!-- Populated dynamically with photography by JS -->
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- VIEW 4: CHAMPIONSHIP ARENA (PODIUM & LEADERBOARD) -->
+    <!-- =============================================================== -->
+    <section id="view-podium" class="app-view">
+      <div class="championship-view-container">
+
+        <!-- Monolithic Architectural Podium -->
+        <div class="editorial-podium-card">
+          <div class="podium-eyebrow">MAX-HEAP TOURNAMENT RANKING &bull; PRIORITYQUEUE</div>
+          <h2 class="podium-master-headline">Championship Podium</h2>
+          <p class="podium-master-subline">
+            Top 3 managers automatically evaluated via high-efficiency Heap ranking. Champion receives the Golden Laurel and €50,000 cash purse.
+          </p>
+
+          <div class="architectural-pedestals-stage">
+            
+            <!-- 2nd Place: Silver Runner-Up -->
+            <div class="monolith-column monolith-silver">
+              <div class="monolith-header">
+                <span class="oversized-rank-num">02</span>
+                <span class="rank-title-sub">RUNNER-UP</span>
+              </div>
+              <div class="monolith-avatar-box" id="podium-char-2">2</div>
+              <div class="monolith-manager-name" id="podium-name-2">-</div>
+              <div class="monolith-points-value" id="podium-pts-2">0 PTS</div>
+              <div class="monolith-base-block base-silver">
+                <span>SECOND PLACE</span>
+              </div>
+            </div>
+
+            <!-- 1st Place: Gold Champion -->
+            <div class="monolith-column monolith-gold">
+              <div class="monolith-crown-crest">✦</div>
+              <div class="monolith-header">
+                <span class="oversized-rank-num rank-gold">01</span>
+                <span class="rank-title-sub rank-gold">CHAMPION</span>
+              </div>
+              <div class="monolith-avatar-box avatar-gold" id="podium-char-1">1</div>
+              <div class="monolith-manager-name text-gold" id="podium-name-1">-</div>
+              <div class="monolith-points-value lime-accent" id="podium-pts-1">0 PTS</div>
+              <div class="champion-laurel-badge">LAUREL &bull; €50,000 PURSE</div>
+              <div class="monolith-base-block base-gold">
+                <span>LEAGUE CHAMPION</span>
+              </div>
+            </div>
+
+            <!-- 3rd Place: Bronze -->
+            <div class="monolith-column monolith-bronze">
+              <div class="monolith-header">
+                <span class="oversized-rank-num">03</span>
+                <span class="rank-title-sub">THIRD PLACE</span>
+              </div>
+              <div class="monolith-avatar-box" id="podium-char-3">3</div>
+              <div class="monolith-manager-name" id="podium-name-3">-</div>
+              <div class="monolith-points-value" id="podium-pts-3">0 PTS</div>
+              <div class="monolith-base-block base-bronze">
+                <span>THIRD PLACE</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Full League Standings Table -->
+        <div class="editorial-panel">
+          <div class="panel-header-strip">
+            <div>
+              <span class="panel-eyebrow">TOURNAMENT AUDIT</span>
+              <h3 class="panel-title">Complete Standings</h3>
+            </div>
+            <span class="badge-neutral">Min 5 Managers Requirement Satisfied</span>
+          </div>
+
+          <table class="editorial-data-table full-standings-table">
+            <thead>
+              <tr>
+                <th style="width: 90px;">RANK</th>
+                <th>MANAGER</th>
+                <th>SQUAD SIZE</th>
+                <th>REMAINING CAPITAL</th>
+                <th>TOTAL POINTS</th>
+                <th style="text-align: right;">TOURNAMENT STATUS</th>
+              </tr>
+            </thead>
+            <tbody id="full-standings-tbody">
+              <!-- Populated dynamically by JS -->
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- VIEW 5: MATCHDAY ENGINE (ADMIN DYNAMIC VALUE ENGINE) -->
+    <!-- =============================================================== -->
+    <section id="view-matchday" class="app-view">
+      <div class="matchday-split-grid">
+
+        <!-- Match Performance Simulator Deck -->
+        <div class="editorial-panel matchday-deck-card">
+          <div class="panel-header-strip">
+            <div>
+              <span class="panel-eyebrow lime-accent">ADMIN INSTRUMENT</span>
+              <h3 class="panel-title">Matchday Performance</h3>
+            </div>
+            <span class="badge-neutral">Dynamic RAM Valuation</span>
+          </div>
+
+          <p class="matchday-explainer">
+            Record actual goals scored in European competitions. The Java backend dynamically calculates 
+            <strong>+5 Fantasy Points</strong> and raises player transfer valuation by 
+            <strong>+$1,000 per goal</strong> in the central data structures.
+          </p>
+
+          <form id="match-sim-form" class="editorial-form">
+            <div class="form-grid-pair">
+              <div class="form-field-unit">
+                <label>Select Scoring Footballer</label>
+                <select id="sim-player-select" class="apple-dropdown w-100" required></select>
+              </div>
+
+              <div class="form-field-unit">
+                <label>Goals Scored</label>
+                <div class="number-stepper">
+                  <button type="button" class="btn-step-action" onclick="stepGoals(-1)">&minus;</button>
+                  <input type="number" id="sim-goals-input" min="1" max="5" value="1" readonly>
+                  <button type="button" class="btn-step-action" onclick="stepGoals(1)">+</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Projected Value Impact Card -->
+            <div class="impact-projection-box">
+              <div class="ipb-header">PROJECTED DATA STRUCTURE COMMIT</div>
+              <div class="ipb-row">
+                <span>Fantasy Points:</span>
+                <strong class="lime-accent" id="preview-pts-boost">+5 Points</strong>
+              </div>
+              <div class="ipb-row">
+                <span>Market Valuation Delta:</span>
+                <strong class="lime-accent" id="preview-val-boost">+$1,000</strong>
+              </div>
+              <div class="ipb-row">
+                <span>Leaderboard Ripple:</span>
+                <span>PriorityQueue automatically re-orders manager podium</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-apple-primary w-100">
+              <span>Execute Match Event & Update Java Structures</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Activity Timeline Stream -->
+        <div class="editorial-panel timeline-panel">
+          <div class="panel-header-strip">
+            <div>
+              <span class="panel-eyebrow">CHRONOLOGICAL FEED</span>
+              <h3 class="panel-title">Event Dispatch</h3>
+            </div>
+            <button class="btn-micro-action btn-ghost-action" onclick="clearActivityTimeline()">
+              <span>Clear Log</span>
+            </button>
+          </div>
+
+          <div class="timeline-event-stream" id="timeline-scroll-feed">
+            <div class="timeline-item starter">
+              <div class="ti-bullet">✦</div>
+              <div class="ti-body">
+                <div class="ti-heading">Season 2026/27 Initialized</div>
+                <div class="ti-caption">Matchday simulator linked to Java server on Port 8080.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================================================================= -->
+  <!-- THE HERITAGE DRAFT MODAL (APPLE MINIMALIST SELECTION WHEEL) -->
+  <!-- ================================================================= -->
+  <div class="editorial-modal-backdrop" id="modal-roulette">
+    <div class="editorial-dialog-shell">
+      <button class="modal-close-trigger" id="btn-close-roulette">&times;</button>
+      
+      <div class="dialog-editorial-header">
+        <span class="dialog-crest-mark">✦</span>
+        <h2 class="dialog-headline">The Heritage Draft</h2>
+        <p class="dialog-subtext">
+          Spin the draft wheel to scout and award an elite European star directly to your roster with 
+          <strong>complimentary contract allocation</strong>.
+        </p>
+      </div>
+
+      <div class="draft-wheel-stage">
+        <div class="draft-needle-pointer">▼</div>
+        <canvas id="roulette-canvas" width="360" height="360"></canvas>
+      </div>
+
+      <div class="draft-prize-banner hidden" id="roulette-prize-card">
+        <div class="dpb-icon">✦</div>
+        <div class="dpb-text" id="roulette-prize-text">Congratulations!</div>
+      </div>
+
+      <div class="dialog-action-bar">
+        <button class="btn-apple-primary btn-draft-spin" id="btn-spin-roulette">
+          <span>Engage Draft Wheel</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- MODAL: SLOT ASSIGNMENT & PLAYER PICKER FROM INVENTORY -->
+  <!-- ================================================================= -->
+  <div class="editorial-modal-backdrop" id="modal-slot-picker">
+    <div class="editorial-dialog-shell slot-picker-dialog">
+      <button class="modal-close-trigger" id="btn-close-slot-picker">&times;</button>
+      
+      <div class="dialog-editorial-header">
+        <span class="dialog-crest-mark">✦</span>
+        <h2 class="dialog-headline" id="slot-picker-title">Assign Player to Slot</h2>
+        <p class="dialog-subtext" id="slot-picker-subtext">
+          Select an owned footballer from your inventory to deploy into this tactical position.
+        </p>
+      </div>
+
+      <div class="slot-picker-candidates-grid" id="slot-picker-candidates">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <div class="dialog-action-bar">
+        <button class="btn-apple-secondary" id="btn-cancel-slot-picker">
+          <span>Cancel</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- MODAL: TOKEN TACTICAL ACTIONS (SWAP / BENCH / SELL) -->
+  <!-- ================================================================= -->
+  <div class="editorial-modal-backdrop" id="modal-token-action">
+    <div class="editorial-dialog-shell token-action-dialog">
+      <button class="modal-close-trigger" id="btn-close-token-action">&times;</button>
+      
+      <div class="dialog-editorial-header">
+        <span class="dialog-crest-mark">✦</span>
+        <h2 class="dialog-headline" id="token-action-player-name">Tactical Plan Actions</h2>
+        <p class="dialog-subtext" id="token-action-player-meta">
+          Customize placement or rotate contract for this player.
+        </p>
+      </div>
+
+      <div class="token-action-options-list">
+        <button class="token-action-btn" id="btn-action-swap-slot">
+          <div class="tab-icon">⇄</div>
+          <div class="tab-content">
+            <strong>Swap with Another Pitch Position</strong>
+            <span>Exchange position with another starter on the pitch</span>
+          </div>
+        </button>
+
+        <button class="token-action-btn" id="btn-action-bench-player">
+          <div class="tab-icon">⇣</div>
+          <div class="tab-content">
+            <strong>Move to Inventory Bench</strong>
+            <span>Takes player off starting lineup into reserves without selling contract</span>
+          </div>
+        </button>
+
+        <button class="token-action-btn" id="btn-action-replace-inv">
+          <div class="tab-icon">⎘</div>
+          <div class="tab-content">
+            <strong>Substitute from Bench Reserves</strong>
+            <span>Pick another owned player from your inventory to take this spot</span>
+          </div>
+        </button>
+
+        <button class="token-action-btn token-action-danger" id="btn-action-release-player">
+          <div class="tab-icon">✕</div>
+          <div class="tab-content">
+            <strong>Release Contract & Refund Valuation</strong>
+            <span>Sell footballer back to Transfer Market for full cash refund</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Shelf -->
+  <div class="editorial-toast-shelf" id="toast-shelf"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

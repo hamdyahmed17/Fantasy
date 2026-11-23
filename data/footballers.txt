@@ -1,0 +1,17 @@
+# ID,NAME,CLUB,LEAGUE,POSITION,PRICE,POINTS,GOALS
+1,Mohamed Salah,Liverpool,Premier League,FWD,40000,155,31
+2,Erling Haaland,Manchester City,Premier League,FWD,15000,30,6
+3,Vinicius Jr,Real Madrid,La Liga,FWD,14500,28,5
+4,Bukayo Saka,Arsenal,Premier League,FWD,12000,20,4
+5,Jude Bellingham,Real Madrid,La Liga,MID,13000,22,4
+6,Kevin De Bruyne,Manchester City,Premier League,MID,12500,18,2
+7,Rodri,Manchester City,Premier League,MID,11000,15,2
+8,Pedri,Barcelona,La Liga,MID,10500,14,1
+9,Martin Odegaard,Arsenal,Premier League,MID,11000,16,2
+10,Virgil van Dijk,Liverpool,Premier League,DEF,8500,12,1
+11,William Saliba,Arsenal,Premier League,DEF,8000,14,1
+12,Antonio Rudiger,Real Madrid,La Liga,DEF,8000,11,0
+13,Kyle Walker,Manchester City,Premier League,DEF,7500,10,0
+14,Alisson Becker,Liverpool,Premier League,GK,6500,15,0
+15,Thibaut Courtois,Real Madrid,La Liga,GK,6500,12,0
+16,David Raya,Arsenal,Premier League,GK,6000,14,0
