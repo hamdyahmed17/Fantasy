@@ -7,6 +7,7 @@ import model.Footballer;
 import model.League;
 import model.Player;
 import model.Team;
+import model.User;
 
 import java.io.*;
 import java.net.InetSocketAddress;
@@ -27,17 +28,43 @@ public class WebServer {
     private final LeaderboardService leaderboardService;
     private final List<Player> players;
     private final List<Team> teams;
+    private final FileService fileService;
+    private final List<User> users;
+    private final LuckyWheel luckyWheel;
     private HttpServer server;
     private boolean running = false;
 
     public WebServer(int port, MarketService marketService, AdminService adminService,
                      LeaderboardService leaderboardService, List<Player> players, List<Team> teams) {
+        this(port, marketService, adminService, leaderboardService, players, teams, new FileService(), null);
+    }
+
+    public WebServer(int port, MarketService marketService, AdminService adminService,
+                     LeaderboardService leaderboardService, List<Player> players, List<Team> teams,
+                     FileService fileService, List<User> users) {
         this.port = port;
         this.marketService = marketService;
         this.adminService = adminService;
         this.leaderboardService = leaderboardService;
         this.players = players;
         this.teams = teams;
+        this.fileService = (fileService != null) ? fileService : new FileService();
+        this.users = users;
+        this.luckyWheel = new LuckyWheel();
+    }
+
+    public synchronized void persist() {
+        if (fileService != null) {
+            try {
+                List<User> toSave = users;
+                if (toSave == null || toSave.isEmpty()) {
+                    toSave = new ArrayList<>(players);
+                }
+                fileService.saveAll(teams, marketService, toSave);
+            } catch (Exception e) {
+                System.err.println("Warning: auto-persist failed: " + e.getMessage());
+            }
+        }
     }
 
     public synchronized void start() throws IOException {
@@ -52,6 +79,7 @@ public class WebServer {
         server.createContext("/api/match", new MatchHandler());
         server.createContext("/api/leaderboard", new LeaderboardHandler());
         server.createContext("/api/tactics", new TacticsHandler());
+        server.createContext("/api/wheel", new WheelHandler());
 
         // Static Web Content Handler (serves HTML, CSS, JS from 'web/' directory)
         server.createContext("/", new StaticFileHandler());
@@ -147,6 +175,7 @@ public class WebServer {
             }
 
             boolean ok = player.buyFootballer(footballer);
+            if (ok) persist();
             String msg = ok ? "Successfully signed " + footballer.getName() : "Purchase failed (check budget or duplicates)";
             sendJsonResponse(exchange, 200, String.format(Locale.US,
                     "{\"success\":%b,\"message\":\"%s\",\"budget\":%.0f}", ok, escape(msg), player.getBudget()));
@@ -168,6 +197,7 @@ public class WebServer {
             }
 
             boolean ok = player.sellFootballer(footballerId);
+            if (ok) persist();
             String msg = ok ? "Successfully sold footballer and refunded budget" : "Player not in squad";
             sendJsonResponse(exchange, 200, String.format(Locale.US,
                     "{\"success\":%b,\"message\":\"%s\",\"budget\":%.0f}", ok, escape(msg), player.getBudget()));
@@ -183,6 +213,7 @@ public class WebServer {
             int goals = Integer.parseInt(params.getOrDefault("goals", "1"));
 
             boolean ok = adminService.recordMatchResult(footballerId, goals);
+            if (ok) persist();
             Footballer f = marketService.getById(footballerId);
             String msg = ok ? String.format(Locale.US, "Goals recorded for %s! Points: %d, Price: $%,.0f",
                     f.getName(), f.getPoints(), f.getPrice()) : "Match recording failed";
@@ -264,6 +295,8 @@ public class WebServer {
                 msg = ok ? "Player moved to inventory bench" : "Player not on pitch";
             }
 
+            if (ok) persist();
+
             StringBuilder json = new StringBuilder("{");
             json.append(String.format(Locale.US, "\"success\":%b,\"message\":\"%s\",\"formation\":\"%s\",\"pitchLineup\":[",
                     ok, escape(msg), escape(player.getFormation())));
@@ -277,6 +310,40 @@ public class WebServer {
         }
     }
 
+    private class WheelHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            addCorsHeaders(exchange);
+            if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) {
+                exchange.sendResponseHeaders(204, -1);
+                return;
+            }
+
+            Map<String, String> params = parseParams(exchange);
+            int playerId = Integer.parseInt(params.getOrDefault("playerId", "2"));
+            Player player = findPlayer(playerId);
+            if (player == null) {
+                sendJsonResponse(exchange, 400, "{\"success\":false,\"message\":\"Player not found\"}");
+                return;
+            }
+
+            Footballer won = luckyWheel.spin(player, marketService.getAllFootballers());
+            if (won == null) {
+                sendJsonResponse(exchange, 200, "{\"success\":false,\"message\":\"No unowned footballers available to draft\"}");
+                return;
+            }
+
+            persist();
+
+            String json = String.format(Locale.US,
+                    "{\"success\":true,\"won\":{\"id\":%d,\"name\":\"%s\",\"club\":\"%s\",\"league\":\"%s\",\"pos\":\"%s\",\"price\":%.0f,\"points\":%d,\"goals\":%d},\"budget\":%.0f,\"squadSize\":%d,\"message\":\"Drafted %s for FREE!\"}",
+                    won.getId(), escape(won.getName()), escape(won.getClub()), escape(won.getLeague()),
+                    escape(won.getPosition()), won.getPrice(), won.getPoints(), won.getGoals(),
+                    player.getBudget(), player.getSquad().size(), escape(won.getName()));
+            sendJsonResponse(exchange, 200, json);
+        }
+    }
+
     // =========================================================================
     // STATIC FILE HANDLER
     // =========================================================================
@@ -285,13 +352,19 @@ public class WebServer {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
             String path = exchange.getRequestURI().getPath();
-            if (path.equals("/") || path.isEmpty()) {
+            if (path == null || path.equals("/") || path.isEmpty()) {
                 path = "/index.html";
             }
 
             File file = new File("web" + path);
             if (!file.exists() || file.isDirectory()) {
-                file = new File("web/index.html");
+                String raw = path.startsWith("/") ? path.substring(1) : path;
+                File rootFile = new File(raw);
+                if (rootFile.exists() && !rootFile.isDirectory()) {
+                    file = rootFile;
+                } else {
+                    file = new File("web/index.html");
+                }
             }
 
             if (!file.exists()) {
@@ -303,11 +376,17 @@ public class WebServer {
                 return;
             }
 
-            String mime = "text/plain";
-            if (path.endsWith(".html")) mime = "text/html; charset=UTF-8";
-            else if (path.endsWith(".css")) mime = "text/css; charset=UTF-8";
-            else if (path.endsWith(".js")) mime = "application/javascript; charset=UTF-8";
-            else if (path.endsWith(".png")) mime = "image/png";
+            String mime = "application/octet-stream";
+            String lower = file.getName().toLowerCase();
+            if (lower.endsWith(".html")) mime = "text/html; charset=UTF-8";
+            else if (lower.endsWith(".css")) mime = "text/css; charset=UTF-8";
+            else if (lower.endsWith(".js")) mime = "application/javascript; charset=UTF-8";
+            else if (lower.endsWith(".png")) mime = "image/png";
+            else if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) mime = "image/jpeg";
+            else if (lower.endsWith(".svg")) mime = "image/svg+xml";
+            else if (lower.endsWith(".webp")) mime = "image/webp";
+            else if (lower.endsWith(".ico")) mime = "image/x-icon";
+            else if (lower.endsWith(".json")) mime = "application/json; charset=UTF-8";
 
             exchange.getResponseHeaders().set("Content-Type", mime);
             exchange.sendResponseHeaders(200, file.length());
@@ -418,7 +497,7 @@ public class WebServer {
                 } catch (NumberFormatException ignored) {}
             }
 
-            WebServer webServer = new WebServer(port, data.marketService, adminService, leaderboardService, data.players, data.teams);
+            WebServer webServer = new WebServer(port, data.marketService, adminService, leaderboardService, data.players, data.teams, fileService, data.users);
             webServer.start();
             System.out.println("==================================================================");
             System.out.println("  PITCHCRAFT WEB SERVER LIVE ON http://localhost:" + webServer.getPort());

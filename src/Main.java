@@ -45,7 +45,7 @@ public class Main {
                 data.teams.size(), data.marketService.getAllFootballers().size(), data.players.size());
 
         // Initialize Web Server instance
-        webServer = new WebServer(8080, data.marketService, adminService, leaderboardService, data.players, data.teams);
+        webServer = new WebServer(8080, data.marketService, adminService, leaderboardService, data.players, data.teams, fileService, data.users);
 
         // Main Login / Session Loop
         boolean running = true;

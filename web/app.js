@@ -478,10 +478,34 @@ function renderHeaderAndHeroKPIs() {
 
   // Capital progress bar
   const pct = Math.max(0, Math.min(100, Math.round((currentUser.budget / INITIAL_BUDGET_CAP) * 100)));
-  budgetBurnFill.style.width = `${pct}%`;
-  budgetAvailPercent.textContent = `${pct}% LIQUID`;
-  statNetCash.textContent = budgetFormatted;
-  statSquadValue.textContent = `$${totalSquadVal.toLocaleString()}`;
+
+  // Bento Matrix Telemetry (Overview)
+  const bentoBurnFill = document.getElementById("bento-budget-burn-fill");
+  const bentoAvailPct = document.getElementById("bento-budget-avail-percent");
+  const bentoNetCash = document.getElementById("bento-stat-net-cash");
+  const bentoSquadVal = document.getElementById("bento-stat-squad-value");
+  const bentoScore = document.getElementById("hud-bento-score");
+  const currentFmtStat = document.getElementById("stat-current-formation");
+
+  if (bentoBurnFill) bentoBurnFill.style.width = `${pct}%`;
+  if (bentoAvailPct) bentoAvailPct.textContent = `${pct}% LIQUID`;
+  if (bentoNetCash) bentoNetCash.textContent = budgetFormatted;
+  if (bentoSquadVal) bentoSquadVal.textContent = `$${totalSquadVal.toLocaleString()}`;
+  if (bentoScore) bentoScore.textContent = `${totalPts} PTS`;
+
+  const def = formationDefinitions[currentUser.formation || "1-2-1"] || formationDefinitions["1-2-1"];
+  if (currentFmtStat) currentFmtStat.textContent = def.name.toUpperCase();
+
+  // Arena Sidebar Telemetry (Tactics)
+  const sidebarBurnFill = document.getElementById("sidebar-budget-burn-fill") || budgetBurnFill;
+  const sidebarAvailPct = document.getElementById("sidebar-budget-avail-percent") || budgetAvailPercent;
+  const sidebarNetCash = document.getElementById("sidebar-stat-net-cash") || statNetCash;
+  const sidebarSquadVal = document.getElementById("sidebar-stat-squad-value") || statSquadValue;
+
+  if (sidebarBurnFill) sidebarBurnFill.style.width = `${pct}%`;
+  if (sidebarAvailPct) sidebarAvailPct.textContent = `${pct}% LIQUID`;
+  if (sidebarNetCash) sidebarNetCash.textContent = budgetFormatted;
+  if (sidebarSquadVal) sidebarSquadVal.textContent = `$${totalSquadVal.toLocaleString()}`;
 }
 
 // ==========================================================================
@@ -504,13 +528,16 @@ function renderTacticalPitchField() {
   slotsDefense.innerHTML = "";
   slotsGk.innerHTML = "";
 
-  // Ensure lineup consistency: only include owned player IDs
+  // Ensure lineup consistency: size matches required slots, empty slots represented as 0
+  const totalSlots = def.strata.reduce((acc, r) => acc + r.slots, 0);
   if (!Array.isArray(currentUser.pitchLineup)) {
     currentUser.pitchLineup = [];
   }
-  currentUser.pitchLineup = currentUser.pitchLineup.filter(id => (currentUser.squad || []).includes(id));
-  if (currentUser.pitchLineup.length === 0 && (currentUser.squad || []).length > 0) {
-    currentUser.pitchLineup = [...currentUser.squad.slice(0, 5)];
+  while (currentUser.pitchLineup.length < totalSlots) {
+    currentUser.pitchLineup.push(0);
+  }
+  if (currentUser.pitchLineup.length > totalSlots) {
+    currentUser.pitchLineup = currentUser.pitchLineup.slice(0, totalSlots);
   }
 
   let globalSlotIndex = 0;
@@ -523,7 +550,9 @@ function renderTacticalPitchField() {
     for (let i = 0; i < rowDef.slots; i++) {
       const thisSlotIndex = globalSlotIndex++;
       const assignedPlayerId = currentUser.pitchLineup[thisSlotIndex];
-      const player = assignedPlayerId ? footballers.find(f => f.id === assignedPlayerId) : null;
+      const player = (assignedPlayerId && (currentUser.squad || []).includes(assignedPlayerId)) 
+        ? footballers.find(f => f.id === assignedPlayerId) 
+        : null;
 
       if (player) {
         // Render Player Pitch Token (Draggable & Clickable for options)
@@ -665,7 +694,7 @@ async function executeSlotSwap(slotA, slotB) {
 // ==========================================================================
 function renderRosterTable() {
   rosterTbody.innerHTML = "";
-  const startingIds = (currentUser.pitchLineup || []).filter(id => (currentUser.squad || []).includes(id));
+  const startingIds = (currentUser.pitchLineup || []).filter(id => id > 0 && (currentUser.squad || []).includes(id));
   const starters = startingIds.map(id => footballers.find(f => f.id === id)).filter(Boolean);
 
   rosterCounterBadge.textContent = `${starters.length} STARTERS`;
@@ -711,7 +740,7 @@ function renderBenchTable() {
   if (!benchTbody) return;
 
   benchTbody.innerHTML = "";
-  const startingIds = new Set(currentUser.pitchLineup || []);
+  const startingIds = new Set((currentUser.pitchLineup || []).filter(id => id > 0 && (currentUser.squad || []).includes(id)));
   const benchPlayers = (currentUser.squad || [])
     .filter(id => !startingIds.has(id))
     .map(id => footballers.find(f => f.id === id))
@@ -779,7 +808,7 @@ function renderInventoryView() {
   const ptsEl = document.getElementById("inv-total-points");
   if (ptsEl) ptsEl.textContent = `${totalPts} PTS`;
 
-  const startersCount = (currentUser.pitchLineup || []).filter(id => (currentUser.squad || []).includes(id)).length;
+  const startersCount = (currentUser.pitchLineup || []).filter(id => id > 0 && (currentUser.squad || []).includes(id)).length;
   const startersEl = document.getElementById("inv-starters-count");
   if (startersEl) startersEl.textContent = `${startersCount} Starting`;
 
@@ -830,7 +859,7 @@ function renderInventoryView() {
           alt="${f.name}" 
           class="card-player-image" 
           loading="lazy"
-          onerror="this.src='https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=700&q=80'"
+          onerror="this.onerror=null; this.src='preview_hero.png';"
         >
         <div class="card-photo-scrim"></div>
         <div class="card-header-overlay">
@@ -935,7 +964,7 @@ function renderFutMarketCards() {
           alt="${f.name}" 
           class="card-player-image" 
           loading="lazy"
-          onerror="this.src='https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=700&q=80'"
+          onerror="this.onerror=null; this.src='preview_hero.png';"
         >
         <div class="card-photo-scrim"></div>
         <div class="card-header-overlay">
@@ -1339,23 +1368,54 @@ if (btnBenchAll) {
 }
 
 // ==========================================================================
-// THE HERITAGE DRAFT WHEEL (APPLE MINIMALIST ARCHITECTURE)
+// THE HERITAGE DRAFT WHEEL (DYNAMIC POOL & MATHEMATICALLY ALIGNED)
 // ==========================================================================
 let isRouletteSpinning = false;
 let rouletteAngle = 0;
-const rouletteSlices = [
-  { name: "Salah", color: "#151917", text: "#C6F36A" },
-  { name: "Haaland", color: "#1E2522", text: "#F4F3EF" },
-  { name: "Vinicius", color: "#151917", text: "#929995" },
-  { name: "Bellingham", color: "#222A26", text: "#C6F36A" },
-  { name: "Saka", color: "#151917", text: "#F4F3EF" },
-  { name: "Alisson", color: "#1B211E", text: "#929995" }
-];
+let currentWheelSlices = [];
+
+function refreshWheelCandidates(targetWinner = null) {
+  const unowned = footballers.filter(f => !(currentUser.squad || []).includes(f.id));
+  let pool = [...unowned];
+
+  if (targetWinner && !pool.some(p => p.id === targetWinner.id)) {
+    pool.unshift(targetWinner);
+  }
+
+  if (pool.length < 6) {
+    const owned = footballers.filter(f => (currentUser.squad || []).includes(f.id));
+    for (const p of owned) {
+      if (!pool.some(x => x.id === p.id)) pool.push(p);
+      if (pool.length >= 6) break;
+    }
+  }
+
+  if (pool.length === 0) pool = [...footballers];
+
+  const selected = pool.slice(0, 8);
+  const colors = ["#151917", "#1E2522", "#131715", "#222A26", "#171D1A", "#1F2723", "#141816", "#202824"];
+  const textColors = ["#C6F36A", "#F4F3EF", "#929995", "#C6F36A", "#F4F3EF", "#929995", "#C6F36A", "#F4F3EF"];
+
+  currentWheelSlices = selected.map((f, i) => ({
+    player: f,
+    name: f.name.split(" ").slice(-1)[0],
+    fullName: f.name,
+    club: f.club,
+    pos: f.pos,
+    color: colors[i % colors.length],
+    text: textColors[i % textColors.length]
+  }));
+}
 
 function drawRouletteWheel() {
   if (!rouletteCanvas) return;
+  if (!currentWheelSlices || currentWheelSlices.length === 0) {
+    refreshWheelCandidates();
+  }
   const ctx = rouletteCanvas.getContext("2d");
-  const count = rouletteSlices.length;
+  const slices = currentWheelSlices;
+  const count = slices.length;
+  if (count === 0) return;
   const arc = (2 * Math.PI) / count;
   const radius = rouletteCanvas.width / 2;
 
@@ -1367,7 +1427,7 @@ function drawRouletteWheel() {
   for (let i = 0; i < count; i++) {
     const a = i * arc;
     ctx.beginPath();
-    ctx.fillStyle = rouletteSlices[i].color;
+    ctx.fillStyle = slices[i].color;
     ctx.moveTo(0, 0);
     ctx.arc(0, 0, radius - 4, a, a + arc);
     ctx.lineTo(0, 0);
@@ -1377,14 +1437,26 @@ function drawRouletteWheel() {
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Player text in editorial typography
+    // Player text in editorial typography - mathematically flipped so NEVER upside down
     ctx.save();
-    ctx.rotate(a + arc / 2);
-    ctx.textAlign = "right";
-    ctx.fillStyle = rouletteSlices[i].text;
-    ctx.font = "700 13px 'Syne', sans-serif";
-    ctx.letterSpacing = "0.08em";
-    ctx.fillText(rouletteSlices[i].name.toUpperCase(), radius - 28, 5);
+    const sliceAngle = a + arc / 2;
+    ctx.rotate(sliceAngle);
+    ctx.font = "700 12px 'Syne', sans-serif";
+    ctx.letterSpacing = "0.06em";
+    ctx.fillStyle = slices[i].text;
+
+    let normAngle = sliceAngle % (2 * Math.PI);
+    if (normAngle < 0) normAngle += 2 * Math.PI;
+
+    // Slices between PI/2 and 3*PI/2 would be upside down; flip 180 deg to keep baseline upright
+    if (normAngle > Math.PI / 2 && normAngle < (3 * Math.PI) / 2) {
+      ctx.rotate(Math.PI);
+      ctx.textAlign = "left";
+      ctx.fillText(slices[i].name.toUpperCase(), -(radius - 28), 4);
+    } else {
+      ctx.textAlign = "right";
+      ctx.fillText(slices[i].name.toUpperCase(), radius - 28, 4);
+    }
     ctx.restore();
   }
 
@@ -1394,7 +1466,7 @@ function drawRouletteWheel() {
   ctx.fillStyle = "#0B0D0C";
   ctx.fill();
   ctx.strokeStyle = "#C6F36A";
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2.5;
   ctx.stroke();
 
   // Subtle Center Dot
@@ -1409,36 +1481,96 @@ function drawRouletteWheel() {
 btnTriggerRoulette.addEventListener("click", () => {
   modalRoulette.classList.add("active");
   roulettePrizeCard.classList.add("hidden");
+  refreshWheelCandidates();
   drawRouletteWheel();
 });
 
 btnCloseRoulette.addEventListener("click", () => {
+  if (isRouletteSpinning) return;
   modalRoulette.classList.remove("active");
 });
 
-btnSpinRoulette.addEventListener("click", () => {
+btnSpinRoulette.addEventListener("click", async () => {
   if (isRouletteSpinning) return;
-  isRouletteSpinning = true;
-  roulettePrizeCard.classList.add("hidden");
 
   const unowned = footballers.filter(f => !(currentUser.squad || []).includes(f.id));
-  const wonPlayer = unowned.length > 0 ? unowned[Math.floor(Math.random() * unowned.length)] : footballers[0];
+  if (unowned.length === 0 && (currentUser.squad || []).length >= MAX_SQUAD_CAPACITY) {
+    displayToast("Squad capacity reached and all contracts owned!", "info");
+  }
 
-  const totalSpins = 6 + Math.random() * 4;
-  const duration = 4400;
+  isRouletteSpinning = true;
+  btnSpinRoulette.disabled = true;
+  const originalText = btnSpinRoulette.textContent;
+  btnSpinRoulette.textContent = "Drafting European Star...";
+  roulettePrizeCard.classList.add("hidden");
+
+  let wonPlayer = null;
+
+  // 1. Fetch draft result from backend if live
+  if (isBackendLive) {
+    try {
+      const res = await fetch(`/api/wheel?playerId=${currentUser.id}`, { method: "POST" });
+      const data = await res.json();
+      if (data.success && data.won) {
+        wonPlayer = data.won;
+      }
+    } catch (err) {
+      console.warn("Backend wheel spin failed, using fallback:", err);
+    }
+  }
+
+  // Standalone fallback pick
+  if (!wonPlayer) {
+    wonPlayer = unowned.length > 0
+      ? unowned[Math.floor(Math.random() * unowned.length)]
+      : footballers[Math.floor(Math.random() * footballers.length)];
+  }
+
+  // Ensure won player is represented on the wheel
+  refreshWheelCandidates(wonPlayer);
+  let winIndex = currentWheelSlices.findIndex(s => s.player && s.player.id === wonPlayer.id);
+  if (winIndex === -1) {
+    currentWheelSlices[0] = {
+      player: wonPlayer,
+      name: wonPlayer.name.split(" ").slice(-1)[0],
+      fullName: wonPlayer.name,
+      club: wonPlayer.club,
+      pos: wonPlayer.pos,
+      color: "#1E2522",
+      text: "#C6F36A"
+    };
+    winIndex = 0;
+  }
+
+  const count = currentWheelSlices.length;
+  const arc = (2 * Math.PI) / count;
+  const sliceCenter = (winIndex + 0.5) * arc;
+
+  // Top pointer is at -PI/2. Needle aligns precisely at slice center:
+  // finalAngle = -PI/2 - sliceCenter
+  let targetModulo = (-Math.PI / 2 - sliceCenter) % (2 * Math.PI);
+  if (targetModulo < 0) targetModulo += 2 * Math.PI;
+
+  let currentNorm = rouletteAngle % (2 * Math.PI);
+  if (currentNorm < 0) currentNorm += 2 * Math.PI;
+
+  let delta = (targetModulo - currentNorm) % (2 * Math.PI);
+  if (delta < 0) delta += 2 * Math.PI;
+
+  const fullSpins = (5 + Math.floor(Math.random() * 3)) * 2 * Math.PI;
+  const totalRotation = delta + fullSpins;
+  const startAngle = rouletteAngle;
+  const duration = 4200;
   const start = performance.now();
-  const initialAngle = rouletteAngle;
-  const targetOffset = totalSpins * Math.PI * 2 + Math.random() * Math.PI * 2;
-
   let lastClick = 0;
 
   function runSpin(now) {
     const elapsed = now - start;
     const progress = Math.min(1, elapsed / duration);
     const ease = 1 - Math.pow(1 - progress, 3.4); // Apple cubic ease
-    rouletteAngle = initialAngle + targetOffset * ease;
+    rouletteAngle = startAngle + totalRotation * ease;
 
-    if (now - lastClick > 100 * (1 + ease * 3.5)) {
+    if (now - lastClick > 90 * (1 + ease * 3.8)) {
       playMechanicalTick();
       lastClick = now;
     }
@@ -1449,6 +1581,8 @@ btnSpinRoulette.addEventListener("click", () => {
       requestAnimationFrame(runSpin);
     } else {
       isRouletteSpinning = false;
+      btnSpinRoulette.disabled = false;
+      btnSpinRoulette.textContent = originalText;
       onRouletteStopped(wonPlayer);
     }
   }
@@ -1456,20 +1590,26 @@ btnSpinRoulette.addEventListener("click", () => {
   requestAnimationFrame(runSpin);
 });
 
-function onRouletteStopped(won) {
+async function onRouletteStopped(won) {
   playCelebrationChord();
   triggerConfettiBurst();
   roulettePrizeCard.classList.remove("hidden");
   roulettePrizeText.innerHTML = `✦ Heritage Draft Pick Awarded: <strong>${won.name}</strong> (${won.club})`;
 
-  if ((currentUser.squad || []).length < MAX_SQUAD_CAPACITY) {
-    currentUser.squad.push(won.id);
+  if (isBackendLive) {
+    await syncDataWithBackend();
     displayToast(`Drafted ${won.name} to squad for FREE!`, "success");
   } else {
-    currentUser.budget += won.price;
-    displayToast(`Squad full! Converted to $${won.price.toLocaleString()} cash purse!`, "success");
+    // Standalone fallback
+    if ((currentUser.squad || []).length < MAX_SQUAD_CAPACITY) {
+      currentUser.squad.push(won.id);
+      displayToast(`Drafted ${won.name} to squad for FREE!`, "success");
+    } else {
+      currentUser.budget += won.price;
+      displayToast(`Squad full! Converted to $${won.price.toLocaleString()} cash purse!`, "success");
+    }
+    renderMasterUI();
   }
-  renderMasterUI();
 }
 
 // ==========================================================================
@@ -1687,7 +1827,12 @@ if (btnActionReleasePlayer) {
 }
 
 window.benchPlayerById = async function(id) {
-  currentUser.pitchLineup = (currentUser.pitchLineup || []).filter(item => item !== id);
+  if (Array.isArray(currentUser.pitchLineup)) {
+    const idx = currentUser.pitchLineup.indexOf(id);
+    if (idx !== -1) {
+      currentUser.pitchLineup[idx] = 0;
+    }
+  }
   if (isBackendLive) {
     try {
       await fetch(`/api/tactics?playerId=${currentUser.id}&action=removeFromPitch&footballerId=${id}`, { method: "POST" });
@@ -1703,11 +1848,15 @@ window.benchPlayerById = async function(id) {
 
 window.deployBenchPlayerToPitch = async function(id) {
   if (!Array.isArray(currentUser.pitchLineup)) currentUser.pitchLineup = [];
-  currentUser.pitchLineup = currentUser.pitchLineup.filter(item => item !== id);
-
   const currentFmtKey = currentUser.formation || "1-2-1";
   const def = formationDefinitions[currentFmtKey] || formationDefinitions["1-2-1"];
   const totalSlots = def.strata.reduce((acc, r) => acc + r.slots, 0);
+
+  // If player is already on pitch in another slot, clear that slot
+  const existingIdx = currentUser.pitchLineup.indexOf(id);
+  if (existingIdx !== -1) {
+    currentUser.pitchLineup[existingIdx] = 0;
+  }
 
   let targetSlot = -1;
   for (let i = 0; i < totalSlots; i++) {

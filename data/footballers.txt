@@ -1,5 +1,5 @@
 # ID,NAME,CLUB,LEAGUE,POSITION,PRICE,POINTS,GOALS
-1,Mohamed Salah,Liverpool,Premier League,FWD,40000,155,31
+1,Mohamed Salah,Liverpool,Premier League,FWD,16000,35,7
 2,Erling Haaland,Manchester City,Premier League,FWD,15000,30,6
 3,Vinicius Jr,Real Madrid,La Liga,FWD,14500,28,5
 4,Bukayo Saka,Arsenal,Premier League,FWD,12000,20,4

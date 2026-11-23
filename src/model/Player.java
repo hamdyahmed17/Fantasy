@@ -65,7 +65,15 @@ public class Player extends User {
 
         this.budget -= footballer.getPrice();
         this.squad.add(footballer);
-        if (pitchLineup.size() < MIN_SQUAD_CAPACITY && !pitchLineup.contains(footballer.getId())) {
+        boolean placed = false;
+        for (int i = 0; i < pitchLineup.size(); i++) {
+            if (pitchLineup.get(i) == 0) {
+                pitchLineup.set(i, footballer.getId());
+                placed = true;
+                break;
+            }
+        }
+        if (!placed && pitchLineup.size() < getFormationRequiredSlots()) {
             pitchLineup.add(footballer.getId());
         }
         System.out.printf("✅ Bought %s for $%,.0f. Remaining budget: $%,.0f%n",
@@ -160,14 +168,7 @@ public class Player extends User {
         this.formation = formation;
         int targetSlots = getFormationRequiredSlots();
         while (pitchLineup.size() < targetSlots) {
-            int nextId = 0;
-            for (Footballer sq : squad) {
-                if (!pitchLineup.contains(sq.getId())) {
-                    nextId = sq.getId();
-                    break;
-                }
-            }
-            pitchLineup.add(nextId);
+            pitchLineup.add(0);
         }
         while (pitchLineup.size() > targetSlots) {
             pitchLineup.remove(pitchLineup.size() - 1);
@@ -183,15 +184,14 @@ public class Player extends User {
             }
         }
         int targetSlots = getFormationRequiredSlots();
-        while (pitchLineup.size() < targetSlots) {
-            int nextId = 0;
+        if (pitchLineup.isEmpty() && !squad.isEmpty()) {
             for (Footballer sq : squad) {
-                if (!pitchLineup.contains(sq.getId())) {
-                    nextId = sq.getId();
-                    break;
-                }
+                if (pitchLineup.size() >= targetSlots) break;
+                pitchLineup.add(sq.getId());
             }
-            pitchLineup.add(nextId);
+        }
+        while (pitchLineup.size() < targetSlots) {
+            pitchLineup.add(0);
         }
         while (pitchLineup.size() > targetSlots) {
             pitchLineup.remove(pitchLineup.size() - 1);
@@ -205,10 +205,18 @@ public class Player extends User {
             for (Integer id : newLineup) {
                 if (id != null && (id == 0 || hasFootballer(id))) {
                     this.pitchLineup.add(id);
+                } else {
+                    this.pitchLineup.add(0);
                 }
             }
         }
-        getPitchLineup();
+        int targetSlots = getFormationRequiredSlots();
+        while (pitchLineup.size() < targetSlots) {
+            pitchLineup.add(0);
+        }
+        while (pitchLineup.size() > targetSlots) {
+            pitchLineup.remove(pitchLineup.size() - 1);
+        }
     }
 
     public boolean assignPitchSlot(int slotIndex, int footballerId) {
