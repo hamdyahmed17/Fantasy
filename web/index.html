@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <title>PITCHCRAFT — Haute Football & Fantasy Architecture</title>
   
   <!-- Apple Minimalism Typography System: Inter + Syne + JetBrains Mono -->
@@ -49,21 +49,25 @@
           <span>Overview</span>
         </button>
         <button class="nav-link-btn" data-view="view-inventory">
-          <span>Player Inventory</span>
+          <span class="nav-label-full">Player Inventory</span>
+          <span class="nav-label-short">Squad</span>
           <span class="nav-counter-pill" id="nav-inventory-badge">0</span>
         </button>
         <button class="nav-link-btn" data-view="view-tactics">
-          <span>Tactical Arena</span>
+          <span class="nav-label-full">Tactical Arena</span>
+          <span class="nav-label-short">Tactics</span>
         </button>
         <button class="nav-link-btn" data-view="view-market">
-          <span>Transfer Market</span>
+          <span class="nav-label-full">Transfer Market</span>
+          <span class="nav-label-short">Market</span>
           <span class="nav-pulse-dot"></span>
         </button>
         <button class="nav-link-btn" data-view="view-podium">
           <span>Championship</span>
         </button>
         <button class="nav-link-btn" data-view="view-matchday">
-          <span>Matchday Engine</span>
+          <span class="nav-label-full">Matchday Engine</span>
+          <span class="nav-label-short">Matchday</span>
           <span class="nav-badge-admin">ADMIN</span>
         </button>
       </nav>
@@ -1109,21 +1113,23 @@
             <span class="badge-neutral">Min 5 Managers Requirement Satisfied</span>
           </div>
 
-          <table class="editorial-data-table full-standings-table">
-            <thead>
-              <tr>
-                <th style="width: 90px;">RANK</th>
-                <th>MANAGER</th>
-                <th>SQUAD SIZE</th>
-                <th>REMAINING CAPITAL</th>
-                <th>TOTAL POINTS</th>
-                <th style="text-align: right;">TOURNAMENT STATUS</th>
-              </tr>
-            </thead>
-            <tbody id="full-standings-tbody">
-              <!-- Populated dynamically by JS -->
-            </tbody>
-          </table>
+          <div class="table-scroll-wrap">
+            <table class="editorial-data-table full-standings-table">
+              <thead>
+                <tr>
+                  <th style="width: 90px;">RANK</th>
+                  <th>MANAGER</th>
+                  <th>SQUAD SIZE</th>
+                  <th>REMAINING CAPITAL</th>
+                  <th>TOTAL POINTS</th>
+                  <th style="text-align: right;">TOURNAMENT STATUS</th>
+                </tr>
+              </thead>
+              <tbody id="full-standings-tbody">
+                <!-- Populated dynamically by JS -->
+              </tbody>
+            </table>
+          </div>
         </div>
 
       </div>
