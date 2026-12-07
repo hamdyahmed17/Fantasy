@@ -14,7 +14,9 @@ public class FullProjectTest {
         System.out.println("    🏆 FANTASY FOOTBALL LEAGUE — FULL END-TO-END TEST SUITE 🏆    ");
         System.out.println("==================================================================\n");
 
-        FileService fileService = new FileService();
+        File testSaveFile = new File("data/test_local_save.tmp");
+        testSaveFile.delete();
+        FileService fileService = new FileService(testSaveFile.getPath());
         LeaderboardService leaderboardService = new LeaderboardService();
         LuckyWheel luckyWheel = new LuckyWheel();
 
@@ -102,6 +104,7 @@ public class FullProjectTest {
         FileService.LoadedData reloaded = fileService.loadAll();
         assert reloaded.teams.size() == data.teams.size() : "Team count matches";
         assert reloaded.players.size() == data.players.size() : "Player count matches";
+        testSaveFile.delete();
         System.out.println("  ✔ Save and Reload verified. All state preserved on disk!\n");
 
         System.out.println("==================================================================");

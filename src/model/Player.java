@@ -9,13 +9,23 @@ import java.util.List;
  */
 public class Player extends User {
     public static final double DEFAULT_STARTUP_BUDGET = 100000.0; // 100K as specified
-    public static final int MAX_SQUAD_CAPACITY = 11; // Full club inventory capacity (allows bench reserves)
-    public static final int MIN_SQUAD_CAPACITY = 5;  // Minimum starting lineup requirement
+    public static final int MAX_SQUAD_CAPACITY = 15; // Full club inventory capacity (11 starters + up to 4 bench reserves)
+    public static final int MIN_SQUAD_CAPACITY = 11; // Full 11-player starting XI requirement
+    public static final String DEFAULT_FORMATION = "4-3-3";
+    public static final String FREE_FORMATION = "FREE";
+
+    private static final double[][] DEFAULT_FREE_COORDS = {
+        {22.0, 16.0}, {50.0, 14.0}, {78.0, 16.0},
+        {24.0, 42.0}, {50.0, 44.0}, {76.0, 42.0},
+        {16.0, 68.0}, {38.5, 70.0}, {61.5, 70.0}, {84.0, 68.0},
+        {50.0, 88.0}
+    };
 
     private double budget;
     private List<Footballer> squad; // Complete Player Inventory of owned contracts
-    private String formation = "1-2-1"; // Current tactical formation plan
+    private String formation = DEFAULT_FORMATION; // Current 11-player tactical formation plan
     private List<Integer> pitchLineup = new ArrayList<>(); // Starters assigned to pitch slots
+    private double[][] freePositions; // Custom (x%, y%) pitch coordinates for FREE plan
 
     public Player(int id, String username, String password) {
         super(id, username, password, "PLAYER");
@@ -148,8 +158,34 @@ public class Player extends User {
     // TACTICAL FORMATION & PITCH LINEUP MANAGEMENT
     // =========================================================================
 
+    /**
+     * Validates that a formation string represents a real 11-player team plan
+     * (either "FREE" custom pitch or 10 outfield players across 3-4 lines + 1 goalkeeper).
+     */
+    public static boolean isValidFormation(String fmt) {
+        if (fmt == null || fmt.trim().isEmpty()) return false;
+        String trimmed = fmt.trim();
+        if (FREE_FORMATION.equalsIgnoreCase(trimmed)) return true;
+        String[] parts = trimmed.split("-");
+        if (parts.length < 3 || parts.length > 4) return false;
+        int sum = 0;
+        for (String p : parts) {
+            try {
+                int n = Integer.parseInt(p.trim());
+                if (n <= 0 || n > 6) return false;
+                sum += n;
+            } catch (NumberFormatException e) {
+                return false;
+            }
+        }
+        return sum == 10;
+    }
+
     public int getFormationRequiredSlots() {
         String f = getFormation();
+        if (FREE_FORMATION.equalsIgnoreCase(f)) {
+            return MIN_SQUAD_CAPACITY;
+        }
         String[] parts = f.split("-");
         int sum = 0;
         for (String p : parts) {
@@ -161,18 +197,58 @@ public class Player extends User {
     }
 
     public String getFormation() {
-        return (formation != null && !formation.isEmpty()) ? formation : "1-2-1";
+        if (!isValidFormation(formation)) return DEFAULT_FORMATION;
+        return FREE_FORMATION.equalsIgnoreCase(formation.trim()) ? FREE_FORMATION : formation.trim();
     }
 
     public void setFormation(String formation) {
-        this.formation = formation;
-        int targetSlots = getFormationRequiredSlots();
-        while (pitchLineup.size() < targetSlots) {
-            pitchLineup.add(0);
+        if (!isValidFormation(formation)) {
+            return;
         }
-        while (pitchLineup.size() > targetSlots) {
-            pitchLineup.remove(pitchLineup.size() - 1);
+        String trimmed = formation.trim();
+        this.formation = FREE_FORMATION.equalsIgnoreCase(trimmed) ? FREE_FORMATION : trimmed;
+        getPitchLineup();
+    }
+
+    public double[][] getFreePositions() {
+        if (freePositions == null || freePositions.length != MIN_SQUAD_CAPACITY) {
+            resetFreePositions();
         }
+        return freePositions;
+    }
+
+    public void resetFreePositions() {
+        freePositions = new double[MIN_SQUAD_CAPACITY][2];
+        for (int i = 0; i < MIN_SQUAD_CAPACITY; i++) {
+            freePositions[i][0] = DEFAULT_FREE_COORDS[i][0];
+            freePositions[i][1] = DEFAULT_FREE_COORDS[i][1];
+        }
+    }
+
+    public boolean setFreeSlotPosition(int slotIndex, double x, double y) {
+        double[][] coords = getFreePositions();
+        if (slotIndex < 0 || slotIndex >= coords.length || Double.isNaN(x) || Double.isNaN(y)) {
+            return false;
+        }
+        coords[slotIndex][0] = clampPercent(x, 8.0, 92.0);
+        coords[slotIndex][1] = clampPercent(y, 8.0, 92.0);
+        return true;
+    }
+
+    public void setAllFreePositions(List<double[]> positions) {
+        double[][] coords = getFreePositions();
+        if (positions == null) return;
+        int limit = Math.min(coords.length, positions.size());
+        for (int i = 0; i < limit; i++) {
+            double[] pair = positions.get(i);
+            if (pair != null && pair.length >= 2) {
+                setFreeSlotPosition(i, pair[0], pair[1]);
+            }
+        }
+    }
+
+    private static double clampPercent(double val, double min, double max) {
+        return Math.max(min, Math.min(max, Math.round(val * 10.0) / 10.0));
     }
 
     public List<Integer> getPitchLineup() {

@@ -303,12 +303,14 @@ public class Main {
         System.out.print("👉 Choice: ");
         String opt = scanner.nextLine().trim();
         if ("1".equals(opt)) {
-            System.out.println("Available Formations: 1-2-1, 2-1-1, 1-1-2, 2-2-0, 1-3-0, 3-1-0, 4-3-3, 4-4-2, 3-5-2");
+            System.out.println("Available 11-Player Formations: 4-3-3, 4-4-2, 4-2-3-1, 3-5-2, 3-4-3, 4-5-1, 5-3-2, 5-4-1, FREE");
             System.out.print("👉 Enter formation: ");
             String form = scanner.nextLine().trim();
-            if (!form.isEmpty()) {
+            if (Player.isValidFormation(form)) {
                 player.setFormation(form);
-                System.out.println("✅ Formation changed to " + form);
+                System.out.println("✅ Formation changed to " + player.getFormation());
+            } else {
+                System.out.println("❌ Invalid formation. Please enter a valid 11-player plan (e.g. 4-3-3, 4-4-2, 4-2-3-1).");
             }
         } else if ("2".equals(opt)) {
             try {

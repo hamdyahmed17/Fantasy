@@ -5,7 +5,12 @@
 
 let footballers = [];
 let managers = [];
-let currentUser = { id: 2, name: "Hamdy", budget: 100000, squad: [], formation: "1-2-1", pitchLineup: [] };
+const MAX_SQUAD_CAPACITY = 15;
+const MIN_SQUAD_CAPACITY = 11;
+const DEFAULT_FORMATION = "4-3-3";
+const INITIAL_BUDGET_CAP = 100000;
+
+let currentUser = { id: 2, name: "Hamdy", budget: 100000, squad: [], formation: DEFAULT_FORMATION, pitchLineup: [] };
 let selectedRoleFilter = "ALL";
 let selectedInvStatusFilter = "ALL";
 let selectedInvPosFilter = "ALL";
@@ -15,102 +20,146 @@ let currentModalSlotIndex = null;
 let currentModalPlayer = null;
 let draggedSlotIndex = null;
 
-const MAX_SQUAD_CAPACITY = 11;
-const INITIAL_BUDGET_CAP = 100000;
-
-// Tactical Formation Plans (Freely selectable & customizable)
+// Real 11-Player Tactical Formation Plans (10 outfield + 1 GK = 11)
 const formationDefinitions = {
-  "1-2-1": {
-    name: "1-2-1 Diamond",
-    coords: "DIAMOND 1-1-2-1 &bull; 45°27'N 9°16'E",
-    strata: [
-      { id: "slots-attack", label: "Attack", pos: "FWD", slots: 1 },
-      { id: "slots-midfield", label: "Midfield", pos: "MID", slots: 2 },
-      { id: "slots-defense", label: "Defense", pos: "DEF", slots: 1 },
-      { id: "slots-gk", label: "Goalkeeper", pos: "GK", slots: 1 }
-    ]
-  },
-  "2-1-1": {
-    name: "2-1-1 Pyramid",
-    coords: "PYRAMID 2-1-1 &bull; 45°27'N 9°16'E",
-    strata: [
-      { id: "slots-attack", label: "Attack", pos: "FWD", slots: 1 },
-      { id: "slots-midfield", label: "Midfield", pos: "MID", slots: 1 },
-      { id: "slots-defense", label: "Defense", pos: "DEF", slots: 2 },
-      { id: "slots-gk", label: "Goalkeeper", pos: "GK", slots: 1 }
-    ]
-  },
-  "1-1-2": {
-    name: "1-1-2 Twin Attackers",
-    coords: "TWIN ATTACK 1-1-2 &bull; 45°27'N 9°16'E",
-    strata: [
-      { id: "slots-attack", label: "Attack", pos: "FWD", slots: 2 },
-      { id: "slots-midfield", label: "Midfield", pos: "MID", slots: 1 },
-      { id: "slots-defense", label: "Defense", pos: "DEF", slots: 1 },
-      { id: "slots-gk", label: "Goalkeeper", pos: "GK", slots: 1 }
-    ]
-  },
-  "2-2-0": {
-    name: "2-2-0 High Press Box",
-    coords: "BOX PRESS 2-2-0 &bull; 45°27'N 9°16'E",
-    strata: [
-      { id: "slots-attack", label: "Attack", pos: "FWD", slots: 0 },
-      { id: "slots-midfield", label: "Midfield", pos: "MID", slots: 2 },
-      { id: "slots-defense", label: "Defense", pos: "DEF", slots: 2 },
-      { id: "slots-gk", label: "Goalkeeper", pos: "GK", slots: 1 }
-    ]
-  },
-  "1-3-0": {
-    name: "1-3-0 Total Control",
-    coords: "OVERLOAD 1-3-0 &bull; 45°27'N 9°16'E",
-    strata: [
-      { id: "slots-attack", label: "Attack", pos: "FWD", slots: 0 },
-      { id: "slots-midfield", label: "Midfield", pos: "MID", slots: 3 },
-      { id: "slots-defense", label: "Defense", pos: "DEF", slots: 1 },
-      { id: "slots-gk", label: "Goalkeeper", pos: "GK", slots: 1 }
-    ]
-  },
-  "3-1-0": {
-    name: "3-1-0 Iron Wall",
-    coords: "FORTRESS 3-1-0 &bull; 45°27'N 9°16'E",
-    strata: [
-      { id: "slots-attack", label: "Attack", pos: "FWD", slots: 0 },
-      { id: "slots-midfield", label: "Midfield", pos: "MID", slots: 1 },
-      { id: "slots-defense", label: "Defense", pos: "DEF", slots: 3 },
-      { id: "slots-gk", label: "Goalkeeper", pos: "GK", slots: 1 }
-    ]
-  },
   "4-3-3": {
     name: "4-3-3 Total Football",
-    coords: "ATTACK 4-3-3 &bull; 45°27'N 9°16'E",
+    desc: "Full 11-man tactical geometry: 3 Forwards, 3 Midfielders, 4 Defenders, 1 Goalkeeper.",
+    coords: "TOTAL FOOTBALL 4-3-3 &bull; 45°27'N 9°16'E",
     strata: [
-      { id: "slots-attack", label: "Attack", pos: "FWD", slots: 3 },
-      { id: "slots-midfield", label: "Midfield", pos: "MID", slots: 3 },
-      { id: "slots-defense", label: "Defense", pos: "DEF", slots: 4 },
-      { id: "slots-gk", label: "Goalkeeper", pos: "GK", slots: 1 }
+      { id: "slots-attack", label: "Forward", caption: "ATTACK", pos: "FWD", slots: 3 },
+      { id: "slots-att-mid", label: "Attacking Mid", caption: "ATTACKING MID", pos: "MID", slots: 0 },
+      { id: "slots-midfield", label: "Midfielder", caption: "MIDFIELD", pos: "MID", slots: 3 },
+      { id: "slots-defense", label: "Defender", caption: "DEFENSE", pos: "DEF", slots: 4 },
+      { id: "slots-gk", label: "Goalkeeper", caption: "GOALKEEPER", pos: "GK", slots: 1 }
     ]
   },
   "4-4-2": {
     name: "4-4-2 Classic Shape",
-    coords: "CLASSIC 4-4-2 &bull; 45°27'N 9°16'E",
+    desc: "Balanced 11-man twin-striker setup: 2 Forwards, 4 Midfielders, 4 Defenders, 1 Goalkeeper.",
+    coords: "CLASSIC SHAPE 4-4-2 &bull; 45°27'N 9°16'E",
     strata: [
-      { id: "slots-attack", label: "Attack", pos: "FWD", slots: 2 },
-      { id: "slots-midfield", label: "Midfield", pos: "MID", slots: 4 },
-      { id: "slots-defense", label: "Defense", pos: "DEF", slots: 4 },
-      { id: "slots-gk", label: "Goalkeeper", pos: "GK", slots: 1 }
+      { id: "slots-attack", label: "Forward", caption: "ATTACK", pos: "FWD", slots: 2 },
+      { id: "slots-att-mid", label: "Attacking Mid", caption: "ATTACKING MID", pos: "MID", slots: 0 },
+      { id: "slots-midfield", label: "Midfielder", caption: "MIDFIELD", pos: "MID", slots: 4 },
+      { id: "slots-defense", label: "Defender", caption: "DEFENSE", pos: "DEF", slots: 4 },
+      { id: "slots-gk", label: "Goalkeeper", caption: "GOALKEEPER", pos: "GK", slots: 1 }
+    ]
+  },
+  "4-2-3-1": {
+    name: "4-2-3-1 Playmaker",
+    desc: "Modern 11-man double-pivot: 1 Striker, 3 Attacking Mids, 2 Holding Mids, 4 Defenders, 1 Goalkeeper.",
+    coords: "PLAYMAKER 4-2-3-1 &bull; 45°27'N 9°16'E",
+    strata: [
+      { id: "slots-attack", label: "Striker", caption: "STRIKER", pos: "FWD", slots: 1 },
+      { id: "slots-att-mid", label: "Attacking Mid", caption: "ATTACKING MID", pos: "MID", slots: 3 },
+      { id: "slots-midfield", label: "Holding Mid", caption: "HOLDING MID", pos: "MID", slots: 2 },
+      { id: "slots-defense", label: "Defender", caption: "DEFENSE", pos: "DEF", slots: 4 },
+      { id: "slots-gk", label: "Goalkeeper", caption: "GOALKEEPER", pos: "GK", slots: 1 }
     ]
   },
   "3-5-2": {
     name: "3-5-2 Fluid Wingers",
-    coords: "FLUID 3-5-2 &bull; 45°27'N 9°16'E",
+    desc: "Midfield overload 11-man plan: 2 Forwards, 5 Midfielders, 3 Defenders, 1 Goalkeeper.",
+    coords: "FLUID WINGERS 3-5-2 &bull; 45°27'N 9°16'E",
     strata: [
-      { id: "slots-attack", label: "Attack", pos: "FWD", slots: 2 },
-      { id: "slots-midfield", label: "Midfield", pos: "MID", slots: 5 },
-      { id: "slots-defense", label: "Defense", pos: "DEF", slots: 3 },
-      { id: "slots-gk", label: "Goalkeeper", pos: "GK", slots: 1 }
+      { id: "slots-attack", label: "Forward", caption: "ATTACK", pos: "FWD", slots: 2 },
+      { id: "slots-att-mid", label: "Attacking Mid", caption: "ATTACKING MID", pos: "MID", slots: 0 },
+      { id: "slots-midfield", label: "Midfielder", caption: "MIDFIELD", pos: "MID", slots: 5 },
+      { id: "slots-defense", label: "Defender", caption: "DEFENSE", pos: "DEF", slots: 3 },
+      { id: "slots-gk", label: "Goalkeeper", caption: "GOALKEEPER", pos: "GK", slots: 1 }
+    ]
+  },
+  "3-4-3": {
+    name: "3-4-3 High Attack",
+    desc: "Front-foot 11-man attacking shape: 3 Forwards, 4 Midfielders, 3 Defenders, 1 Goalkeeper.",
+    coords: "HIGH ATTACK 3-4-3 &bull; 45°27'N 9°16'E",
+    strata: [
+      { id: "slots-attack", label: "Forward", caption: "ATTACK", pos: "FWD", slots: 3 },
+      { id: "slots-att-mid", label: "Attacking Mid", caption: "ATTACKING MID", pos: "MID", slots: 0 },
+      { id: "slots-midfield", label: "Midfielder", caption: "MIDFIELD", pos: "MID", slots: 4 },
+      { id: "slots-defense", label: "Defender", caption: "DEFENSE", pos: "DEF", slots: 3 },
+      { id: "slots-gk", label: "Goalkeeper", caption: "GOALKEEPER", pos: "GK", slots: 1 }
+    ]
+  },
+  "4-5-1": {
+    name: "4-5-1 Midfield Control",
+    desc: "Possession 11-man engine: 1 Forward, 5 Midfielders, 4 Defenders, 1 Goalkeeper.",
+    coords: "CONTROL 4-5-1 &bull; 45°27'N 9°16'E",
+    strata: [
+      { id: "slots-attack", label: "Forward", caption: "ATTACK", pos: "FWD", slots: 1 },
+      { id: "slots-att-mid", label: "Attacking Mid", caption: "ATTACKING MID", pos: "MID", slots: 0 },
+      { id: "slots-midfield", label: "Midfielder", caption: "MIDFIELD", pos: "MID", slots: 5 },
+      { id: "slots-defense", label: "Defender", caption: "DEFENSE", pos: "DEF", slots: 4 },
+      { id: "slots-gk", label: "Goalkeeper", caption: "GOALKEEPER", pos: "GK", slots: 1 }
+    ]
+  },
+  "5-3-2": {
+    name: "5-3-2 Wingback Counter",
+    desc: "Counter-attacking 11-man wall: 2 Forwards, 3 Midfielders, 5 Defenders, 1 Goalkeeper.",
+    coords: "WINGBACK 5-3-2 &bull; 45°27'N 9°16'E",
+    strata: [
+      { id: "slots-attack", label: "Forward", caption: "ATTACK", pos: "FWD", slots: 2 },
+      { id: "slots-att-mid", label: "Attacking Mid", caption: "ATTACKING MID", pos: "MID", slots: 0 },
+      { id: "slots-midfield", label: "Midfielder", caption: "MIDFIELD", pos: "MID", slots: 3 },
+      { id: "slots-defense", label: "Defender", caption: "DEFENSE", pos: "DEF", slots: 5 },
+      { id: "slots-gk", label: "Goalkeeper", caption: "GOALKEEPER", pos: "GK", slots: 1 }
+    ]
+  },
+  "5-4-1": {
+    name: "5-4-1 Defensive Fortress",
+    desc: "Compact 11-man defensive block: 1 Forward, 4 Midfielders, 5 Defenders, 1 Goalkeeper.",
+    coords: "FORTRESS 5-4-1 &bull; 45°27'N 9°16'E",
+    strata: [
+      { id: "slots-attack", label: "Forward", caption: "ATTACK", pos: "FWD", slots: 1 },
+      { id: "slots-att-mid", label: "Attacking Mid", caption: "ATTACKING MID", pos: "MID", slots: 0 },
+      { id: "slots-midfield", label: "Midfielder", caption: "MIDFIELD", pos: "MID", slots: 4 },
+      { id: "slots-defense", label: "Defender", caption: "DEFENSE", pos: "DEF", slots: 5 },
+      { id: "slots-gk", label: "Goalkeeper", caption: "GOALKEEPER", pos: "GK", slots: 1 }
+    ]
+  },
+  "FREE": {
+    name: "FREE Custom Plan",
+    desc: "Unrestricted 11-man tactical canvas: drag and move every player freely anywhere on the pitch.",
+    coords: "FREEFORM CANVAS &bull; MOVE EVERY PLAYER FREELY",
+    isFree: true,
+    strata: [
+      { id: "slots-attack", label: "Player", caption: "FREEFORM", pos: "FWD", slots: 3 },
+      { id: "slots-att-mid", label: "Player", caption: "FREEFORM", pos: "MID", slots: 0 },
+      { id: "slots-midfield", label: "Player", caption: "FREEFORM", pos: "MID", slots: 3 },
+      { id: "slots-defense", label: "Player", caption: "FREEFORM", pos: "DEF", slots: 4 },
+      { id: "slots-gk", label: "Goalkeeper", caption: "FREEFORM", pos: "GK", slots: 1 }
     ]
   }
 };
+
+const DEFAULT_FREE_COORDS = [
+  [22.0, 16.0], [50.0, 14.0], [78.0, 16.0],
+  [24.0, 42.0], [50.0, 44.0], [76.0, 42.0],
+  [16.0, 68.0], [38.5, 70.0], [61.5, 70.0], [84.0, 68.0],
+  [50.0, 88.0]
+];
+
+function ensureFreePositions(user) {
+  if (!user) return DEFAULT_FREE_COORDS.map(p => [...p]);
+  if (!Array.isArray(user.freePositions) || user.freePositions.length !== MIN_SQUAD_CAPACITY) {
+    user.freePositions = DEFAULT_FREE_COORDS.map((p, idx) => {
+      const existing = Array.isArray(user.freePositions) ? user.freePositions[idx] : null;
+      return (Array.isArray(existing) && existing.length >= 2) ? [Number(existing[0]), Number(existing[1])] : [...p];
+    });
+  }
+  return user.freePositions;
+}
+
+function getFormationKey(fmt) {
+  if (!fmt) return DEFAULT_FORMATION;
+  if (fmt.toUpperCase() === "FREE") return "FREE";
+  return formationDefinitions[fmt] ? fmt : DEFAULT_FORMATION;
+}
+
+function getFormationDef(fmt) {
+  return formationDefinitions[getFormationKey(fmt)];
+}
 
 // Editorial Photography & Provenance Mapping for Elite European Footballers (100% Football Curated)
 const playerMetadataMap = {
@@ -213,6 +262,7 @@ const kpiValuationDisplay = document.getElementById("kpi-valuation-display");
 
 // Pitch Slots
 const slotsAttack = document.getElementById("slots-attack");
+const slotsAttMid = document.getElementById("slots-att-mid");
 const slotsMidfield = document.getElementById("slots-midfield");
 const slotsDefense = document.getElementById("slots-defense");
 const slotsGk = document.getElementById("slots-gk");
@@ -399,7 +449,7 @@ async function syncDataWithBackend() {
 function loadDefaultSeed() {
   if (footballers.length === 0) {
     footballers = [
-      { id: 1, name: "Mohamed Salah", club: "Liverpool", league: "Premier League", pos: "FWD", price: 24000, points: 75, goals: 15 },
+      { id: 1, name: "Mohamed Salah", club: "Liverpool", league: "Premier League", pos: "FWD", price: 16000, points: 35, goals: 7 },
       { id: 2, name: "Erling Haaland", club: "Manchester City", league: "Premier League", pos: "FWD", price: 15000, points: 30, goals: 6 },
       { id: 3, name: "Vinicius Jr", club: "Real Madrid", league: "La Liga", pos: "FWD", price: 14500, points: 28, goals: 5 },
       { id: 4, name: "Bukayo Saka", club: "Arsenal", league: "Premier League", pos: "FWD", price: 12000, points: 20, goals: 4 },
@@ -417,11 +467,11 @@ function loadDefaultSeed() {
       { id: 16, name: "David Raya", club: "Arsenal", league: "Premier League", pos: "GK", price: 6000, points: 14, goals: 0 }
     ];
     managers = [
-      { id: 2, name: "Hamdy", budget: 100000, squad: [] },
-      { id: 3, name: "Omar", budget: 15000, squad: [2, 7, 11, 14, 5] },
-      { id: 4, name: "Karim", budget: 12500, squad: [1, 6, 10, 16, 4] },
-      { id: 5, name: "Youssef", budget: 18000, squad: [3, 8, 12, 15, 9] },
-      { id: 6, name: "Mostafa", budget: 261000, squad: [2, 1, 13, 16, 8] }
+      { id: 2, name: "Hamdy", budget: 100000, squad: [16], formation: DEFAULT_FORMATION, pitchLineup: [0,0,0,0,0,0,0,0,0,0,16], freePositions: DEFAULT_FREE_COORDS.map(p => [...p]) },
+      { id: 3, name: "Omar", budget: 15000, squad: [2, 7, 11, 14, 5], formation: DEFAULT_FORMATION, pitchLineup: [] },
+      { id: 4, name: "Karim", budget: 12500, squad: [1, 6, 10, 16, 4], formation: DEFAULT_FORMATION, pitchLineup: [] },
+      { id: 5, name: "Youssef", budget: 18000, squad: [3, 8, 12, 15, 9], formation: DEFAULT_FORMATION, pitchLineup: [] },
+      { id: 6, name: "Mostafa", budget: 61000, squad: [2, 1, 13, 16, 8], formation: DEFAULT_FORMATION, pitchLineup: [] }
     ];
     currentUser = managers[0];
   }
@@ -493,8 +543,79 @@ function renderHeaderAndHeroKPIs() {
   if (bentoSquadVal) bentoSquadVal.textContent = `$${totalSquadVal.toLocaleString()}`;
   if (bentoScore) bentoScore.textContent = `${totalPts} PTS`;
 
-  const def = formationDefinitions[currentUser.formation || "1-2-1"] || formationDefinitions["1-2-1"];
+  const def = getFormationDef(currentUser.formation);
   if (currentFmtStat) currentFmtStat.textContent = def.name.toUpperCase();
+
+  // Keep Overview Hero Satellite & Blueprint Diagram synced with active 11-player plan
+  const satTitle = document.getElementById("sat-formation-title");
+  const satDesc = document.getElementById("sat-formation-desc");
+  const satPreview = document.getElementById("sat-slots-mini-preview");
+  if (satTitle) satTitle.textContent = def.name.toUpperCase();
+  if (satDesc && def.desc) satDesc.textContent = def.desc;
+  if (satPreview) {
+    const iconForPos = { FWD: ["attack", "▲"], MID: ["mid", "●"], DEF: ["def", "■"], GK: ["gk", "◆"] };
+    satPreview.innerHTML = def.strata.flatMap(row => {
+      const [cls, sym] = iconForPos[row.pos] || ["mid", "●"];
+      return Array.from({ length: row.slots }, () =>
+        `<span class="mini-slot ${cls}" title="${row.label}">${sym}</span>`
+      );
+    }).join("");
+  }
+
+  const bpMini = document.getElementById("blueprint-pitch-mini");
+  if (bpMini) {
+    const posTotals = { FWD: 0, MID: 0, DEF: 0, GK: 0 };
+    def.strata.forEach(r => { posTotals[r.pos] = (posTotals[r.pos] || 0) + r.slots; });
+    bpMini.innerHTML = `
+      <div class="bp-slot bp-att" title="Forwards">${"▲".repeat(posTotals.FWD)} <span>${posTotals.FWD} FWD</span></div>
+      <div class="bp-slot bp-mid1" title="Midfielders">${"●".repeat(posTotals.MID)} <span>${posTotals.MID} MID</span></div>
+      <div class="bp-slot bp-def" title="Defenders">${"■".repeat(posTotals.DEF)} <span>${posTotals.DEF} DEF</span></div>
+      <div class="bp-slot bp-gk" title="Goalkeeper">◆ <span>${posTotals.GK} GK</span></div>
+    `;
+  }
+
+  const activeFmtKey = getFormationKey(currentUser.formation);
+  document.querySelectorAll(".f-chip[data-formation]").forEach(chip => {
+    chip.classList.toggle("active", chip.dataset.formation === activeFmtKey);
+  });
+
+  // Sync Overview Spotlight & Star Tickers with live footballer valuations & points
+  if (footballers.length > 0) {
+    const topPerformers = [...footballers].sort((a, b) => b.points - a.points || b.price - a.price);
+    const mvp = topPerformers[0];
+    if (mvp) {
+      const mvpMeta = playerMetadataMap[mvp.name] || { ovr: 85 + Math.min(6, mvp.goals) };
+      const spotName = document.getElementById("sat-spotlight-name");
+      const spotClub = document.getElementById("sat-spotlight-club");
+      const spotOvr = document.getElementById("sat-spotlight-ovr");
+      const spotPrice = document.getElementById("sat-spotlight-price");
+      const spotPts = document.getElementById("sat-spotlight-pts");
+      if (spotName) spotName.textContent = mvp.name.toUpperCase();
+      if (spotClub) spotClub.textContent = `${mvp.club.toUpperCase()} // ${mvp.pos}`;
+      if (spotOvr) spotOvr.textContent = `${mvpMeta.ovr} OVR`;
+      if (spotPrice) spotPrice.textContent = `$${mvp.price.toLocaleString()}`;
+      if (spotPts) spotPts.textContent = `+${mvp.points} PTS`;
+    }
+
+    const tickerWrap = document.getElementById("overview-star-tickers");
+    if (tickerWrap) {
+      const clubAbbr = {
+        "Liverpool": "LIV",
+        "Manchester City": "MCI",
+        "Real Madrid": "RMA",
+        "Arsenal": "ARS",
+        "Barcelona": "FCB"
+      };
+      tickerWrap.innerHTML = topPerformers.slice(0, 3).map(f => `
+        <div class="star-ticker-item">
+          <span class="sti-name">${f.name.toUpperCase()}</span>
+          <span class="sti-club">${clubAbbr[f.club] || f.club.slice(0, 3).toUpperCase()}</span>
+          <span class="sti-price">$${f.price.toLocaleString()}</span>
+          <span class="sti-pts lime-accent">+${f.points} PTS</span>
+        </div>
+      `).join("");
+    }
+  }
 
   // Arena Sidebar Telemetry (Tactics)
   const sidebarBurnFill = document.getElementById("sidebar-budget-burn-fill") || budgetBurnFill;
@@ -511,22 +632,218 @@ function renderHeaderAndHeroKPIs() {
 // ==========================================================================
 // TACTICAL PITCH ARENA (DYNAMIC FORMATION PLANS & FREE DRAG/SWAP)
 // ==========================================================================
+function resizePlanSelect() {
+  const selectEl = document.getElementById("formation-plan-select");
+  if (!selectEl) return;
+
+  if (window.innerWidth <= 1040) {
+    selectEl.style.width = "100%";
+    return;
+  }
+
+  const selectedOpt = selectEl.options[selectEl.selectedIndex];
+  if (!selectedOpt) return;
+
+  const cs = window.getComputedStyle(selectEl);
+  const canvas = resizePlanSelect._canvas || (resizePlanSelect._canvas = document.createElement("canvas"));
+  const ctx = canvas.getContext("2d");
+  ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const textWidth = ctx.measureText(selectedOpt.textContent || "").width;
+
+  const padLeft = parseFloat(cs.paddingLeft) || 12;
+  const padRight = parseFloat(cs.paddingRight) || 12;
+  const arrowAllowance = 28;
+  const desiredWidth = Math.ceil(textWidth + padLeft + padRight + arrowAllowance);
+
+  const metaWidth = selectEl.closest(".formation-metadata")?.clientWidth || 0;
+  const labelWidth = selectEl.previousElementSibling?.getBoundingClientRect().width || 0;
+  const maxWidth = metaWidth > 0 ? Math.max(220, metaWidth - labelWidth - 12) : desiredWidth;
+
+  selectEl.style.width = `${Math.min(desiredWidth, maxWidth)}px`;
+}
+
+function createPitchSlotElement({ slotIndex, slotPos, slotLabel, player, isFree }) {
+  if (player) {
+    const token = document.createElement("div");
+    const isSwapSource = activeSwapSourceSlot === slotIndex;
+    const isOutOfPos = !isFree && player.pos !== slotPos;
+    token.className = "player-pitch-token"
+      + (isFree ? " freeform-pitch-node" : "")
+      + (isSwapSource ? " swap-source-active" : "")
+      + (isOutOfPos ? " token-oop" : "");
+    if (!isFree) token.setAttribute("draggable", "true");
+    token.dataset.slotIndex = slotIndex;
+    token.dataset.slotPos = isFree ? player.pos : slotPos;
+    token.dataset.slotLabel = isFree ? "Free Slot" : slotLabel;
+    token.dataset.playerId = player.id;
+    token.title = isFree
+      ? `${player.name} (${player.pos}) — Drag freely anywhere or click for options`
+      : `${player.name} (${player.pos} in ${slotPos} slot) — Drag to swap or click for options`;
+
+    const lastName = player.name.split(" ").slice(-1)[0];
+    const roleTag = isFree ? player.pos : (isOutOfPos ? `${player.pos}→${slotPos}` : slotPos);
+    token.innerHTML = `
+      <span class="token-role-pill">${roleTag}</span>
+      <div class="token-name">${lastName}</div>
+      <div class="token-club">${player.club}</div>
+      <div class="token-data-strip">
+        <span class="token-pts">${player.points} PTS</span>
+        <span class="token-price">$${Math.round(player.price / 1000)}k</span>
+      </div>
+    `;
+
+    const handleClick = () => {
+      if (activeSwapSourceSlot !== null) {
+        if (activeSwapSourceSlot === slotIndex) {
+          activeSwapSourceSlot = null;
+          renderTacticalPitchField();
+          displayToast("Position swap cancelled.", "info");
+        } else {
+          executeSlotSwap(activeSwapSourceSlot, slotIndex);
+        }
+      } else {
+        openTokenActionModal(player, slotIndex, isFree ? "ANY" : slotPos, isFree ? "Free Position" : slotLabel);
+      }
+    };
+
+    if (!isFree) {
+      token.addEventListener("click", (e) => {
+        e.stopPropagation();
+        handleClick();
+      });
+      setupTokenDragAndDrop(token, slotIndex);
+    }
+    return { el: token, handleClick };
+  }
+
+  const emptySlot = document.createElement("div");
+  const isSwapTarget = activeSwapSourceSlot !== null;
+  emptySlot.className = "empty-pitch-slot"
+    + (isFree ? " freeform-pitch-node" : "")
+    + (isSwapTarget ? " swap-target-ready" : "");
+  emptySlot.dataset.slotIndex = slotIndex;
+  emptySlot.innerHTML = `
+    <span class="eps-plus">+</span>
+    <span class="eps-pos-name">${isSwapTarget ? "Move Here" : (isFree ? `Free Slot ${slotIndex + 1}` : `Assign ${slotLabel}`)}</span>
+  `;
+
+  const handleClick = () => {
+    if (activeSwapSourceSlot !== null) {
+      executeSlotSwap(activeSwapSourceSlot, slotIndex);
+    } else {
+      openSlotPickerModal(slotIndex, isFree ? "ANY" : slotPos, isFree ? `Free Slot #${slotIndex + 1}` : slotLabel);
+    }
+  };
+
+  if (!isFree) {
+    emptySlot.addEventListener("click", handleClick);
+    setupEmptySlotDragAndDrop(emptySlot, slotIndex);
+  }
+  return { el: emptySlot, handleClick };
+}
+
+function setupFreeformPointerDrag(el, slotIndex, freeCanvas, onClick) {
+  let startX = 0;
+  let startY = 0;
+  let origX = 50;
+  let origY = 50;
+  let hasDragged = false;
+  let activePointerId = null;
+
+  el.addEventListener("pointerdown", (e) => {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+    e.stopPropagation();
+    e.preventDefault();
+    const coords = ensureFreePositions(currentUser);
+    [origX, origY] = coords[slotIndex];
+    startX = e.clientX;
+    startY = e.clientY;
+    hasDragged = false;
+    activePointerId = e.pointerId;
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+
+  el.addEventListener("pointermove", (e) => {
+    if (activePointerId !== e.pointerId) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (!hasDragged && Math.hypot(dx, dy) < 6) return;
+
+    if (!hasDragged) {
+      hasDragged = true;
+      el.classList.add("free-dragging");
+    }
+
+    const rect = freeCanvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const minX = rect.width < 460 ? 12 : 8;
+    const maxX = rect.width < 460 ? 88 : 92;
+    const newX = Math.max(minX, Math.min(maxX, Math.round((origX + (dx / rect.width) * 100) * 10) / 10));
+    const newY = Math.max(8, Math.min(92, Math.round((origY + (dy / rect.height) * 100) * 10) / 10));
+
+    el.style.left = `${newX}%`;
+    el.style.top = `${newY}%`;
+    currentUser.freePositions[slotIndex] = [newX, newY];
+  });
+
+  const finishDrag = (e) => {
+    if (activePointerId !== e.pointerId) return;
+    activePointerId = null;
+    try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+    el.classList.remove("free-dragging");
+
+    if (hasDragged) {
+      const [fx, fy] = currentUser.freePositions[slotIndex];
+      if (isBackendLive) {
+        fetch(`/api/tactics?playerId=${currentUser.id}&action=moveFreeSlot&slotIndex=${slotIndex}&x=${fx}&y=${fy}`, { method: "POST" })
+          .catch(err => console.warn("Backend free move error:", err));
+      }
+      playMechanicalTick();
+    } else {
+      onClick();
+    }
+  };
+
+  el.addEventListener("pointerup", finishDrag);
+  el.addEventListener("pointercancel", finishDrag);
+}
+
 function renderTacticalPitchField() {
-  const currentFmtKey = currentUser.formation || "1-2-1";
-  const def = formationDefinitions[currentFmtKey] || formationDefinitions["1-2-1"];
+  const currentFmtKey = getFormationKey(currentUser.formation);
+  const def = getFormationDef(currentFmtKey);
+  const isFreeMode = Boolean(def.isFree);
 
   const planSelect = document.getElementById("formation-plan-select");
   if (planSelect && planSelect.value !== currentFmtKey) {
     planSelect.value = currentFmtKey;
   }
+  resizePlanSelect();
   const coordsEl = document.getElementById("pitch-plan-coordinates");
   if (coordsEl) coordsEl.innerHTML = def.coords;
 
-  // Clear rows
+  const btnResetFree = document.getElementById("btn-reset-free-layout");
+  if (btnResetFree) {
+    btnResetFree.style.display = isFreeMode ? "inline-flex" : "none";
+  }
+
+  // Clear rows & free canvas
   slotsAttack.innerHTML = "";
+  if (slotsAttMid) slotsAttMid.innerHTML = "";
   slotsMidfield.innerHTML = "";
   slotsDefense.innerHTML = "";
   slotsGk.innerHTML = "";
+
+  const strataOverlay = document.querySelector(".tactical-strata-overlay");
+  const freeCanvas = document.getElementById("freeform-pitch-canvas");
+  if (freeCanvas) freeCanvas.innerHTML = "";
+
+  const pitchEl = document.querySelector(".signature-dark-pitch");
+  const visibleRows = def.strata.filter(r => r.slots > 0).length;
+  if (pitchEl) {
+    pitchEl.classList.toggle("pitch-five-strata", !isFreeMode && visibleRows >= 5);
+    pitchEl.classList.toggle("pitch-free-mode", isFreeMode);
+  }
 
   // Ensure lineup consistency: size matches required slots, empty slots represented as 0
   const totalSlots = def.strata.reduce((acc, r) => acc + r.slots, 0);
@@ -540,12 +857,52 @@ function renderTacticalPitchField() {
     currentUser.pitchLineup = currentUser.pitchLineup.slice(0, totalSlots);
   }
 
+  if (isFreeMode && freeCanvas) {
+    if (strataOverlay) strataOverlay.style.display = "none";
+    freeCanvas.style.display = "block";
+
+    const banner = document.createElement("div");
+    banner.className = "freeform-hud-banner";
+    banner.textContent = "FREEFORM MODE • DRAG ANY PLAYER ANYWHERE • TAP FOR ACTIONS";
+    freeCanvas.appendChild(banner);
+
+    const coords = ensureFreePositions(currentUser);
+    for (let slotIdx = 0; slotIdx < totalSlots; slotIdx++) {
+      const assignedPlayerId = currentUser.pitchLineup[slotIdx];
+      const player = (assignedPlayerId && (currentUser.squad || []).includes(assignedPlayerId))
+        ? footballers.find(f => f.id === assignedPlayerId)
+        : null;
+
+      const { el, handleClick } = createPitchSlotElement({
+        slotIndex: slotIdx,
+        slotPos: "ANY",
+        slotLabel: "Free Slot",
+        player,
+        isFree: true
+      });
+      const [x, y] = coords[slotIdx];
+      el.style.left = `${x}%`;
+      el.style.top = `${y}%`;
+      setupFreeformPointerDrag(el, slotIdx, freeCanvas, handleClick);
+      freeCanvas.appendChild(el);
+    }
+    return;
+  }
+
+  if (strataOverlay) strataOverlay.style.display = "flex";
+  if (freeCanvas) freeCanvas.style.display = "none";
+
   let globalSlotIndex = 0;
 
   def.strata.forEach(rowDef => {
     const container = document.getElementById(rowDef.id);
     if (!container) return;
     container.parentElement.style.display = rowDef.slots === 0 ? "none" : "flex";
+    container.dataset.slots = String(rowDef.slots);
+    const captionEl = container.previousElementSibling;
+    if (captionEl && rowDef.caption) {
+      captionEl.textContent = rowDef.caption;
+    }
 
     for (let i = 0; i < rowDef.slots; i++) {
       const thisSlotIndex = globalSlotIndex++;
@@ -554,58 +911,14 @@ function renderTacticalPitchField() {
         ? footballers.find(f => f.id === assignedPlayerId) 
         : null;
 
-      if (player) {
-        // Render Player Pitch Token (Draggable & Clickable for options)
-        const token = document.createElement("div");
-        token.className = "player-pitch-token";
-        token.setAttribute("draggable", "true");
-        token.dataset.slotIndex = thisSlotIndex;
-        token.dataset.playerId = player.id;
-        token.title = `${player.name} (${player.pos}) — Drag to swap or click for options`;
-
-        const lastName = player.name.split(" ").slice(-1)[0];
-        token.innerHTML = `
-          <span class="token-role-pill">${rowDef.pos}</span>
-          <div class="token-name">${lastName}</div>
-          <div class="token-club">${player.club}</div>
-          <div class="token-data-strip">
-            <span class="token-pts">${player.points} PTS</span>
-            <span class="token-price">$${Math.round(player.price / 1000)}k</span>
-          </div>
-        `;
-
-        token.addEventListener("click", (e) => {
-          e.stopPropagation();
-          if (activeSwapSourceSlot !== null) {
-            executeSlotSwap(activeSwapSourceSlot, thisSlotIndex);
-          } else {
-            openTokenActionModal(player, thisSlotIndex);
-          }
-        });
-
-        setupTokenDragAndDrop(token, thisSlotIndex);
-        container.appendChild(token);
-      } else {
-        // Render Empty Slot (Click to assign from inventory or drop player here)
-        const emptySlot = document.createElement("div");
-        emptySlot.className = "empty-pitch-slot";
-        emptySlot.dataset.slotIndex = thisSlotIndex;
-        emptySlot.innerHTML = `
-          <span class="eps-plus">+</span>
-          <span class="eps-pos-name">Assign ${rowDef.label}</span>
-        `;
-
-        emptySlot.addEventListener("click", () => {
-          if (activeSwapSourceSlot !== null) {
-            executeSlotSwap(activeSwapSourceSlot, thisSlotIndex);
-          } else {
-            openSlotPickerModal(thisSlotIndex, rowDef.pos, rowDef.label);
-          }
-        });
-
-        setupEmptySlotDragAndDrop(emptySlot, thisSlotIndex);
-        container.appendChild(emptySlot);
-      }
+      const { el } = createPitchSlotElement({
+        slotIndex: thisSlotIndex,
+        slotPos: rowDef.pos,
+        slotLabel: rowDef.label,
+        player,
+        isFree: false
+      });
+      container.appendChild(el);
     }
   });
 }
@@ -697,7 +1010,9 @@ function renderRosterTable() {
   const startingIds = (currentUser.pitchLineup || []).filter(id => id > 0 && (currentUser.squad || []).includes(id));
   const starters = startingIds.map(id => footballers.find(f => f.id === id)).filter(Boolean);
 
-  rosterCounterBadge.textContent = `${starters.length} STARTERS`;
+  const def = getFormationDef(currentUser.formation);
+  const totalSlots = def.strata.reduce((acc, r) => acc + r.slots, 0);
+  rosterCounterBadge.textContent = `${starters.length} / ${totalSlots} STARTERS`;
 
   if (starters.length === 0) {
     emptyRosterState.classList.remove("hidden");
@@ -1209,8 +1524,15 @@ window.triggerTransferIn = async function(footballerId) {
   currentUser.budget -= f.price;
   currentUser.squad.push(f.id);
   if (!Array.isArray(currentUser.pitchLineup)) currentUser.pitchLineup = [];
-  if (currentUser.pitchLineup.length < 5 && !currentUser.pitchLineup.includes(f.id)) {
-    currentUser.pitchLineup.push(f.id);
+  const def = getFormationDef(currentUser.formation);
+  const requiredSlots = def.strata.reduce((acc, r) => acc + r.slots, 0);
+  if (!currentUser.pitchLineup.includes(f.id)) {
+    const emptySlotIdx = currentUser.pitchLineup.indexOf(0);
+    if (emptySlotIdx !== -1) {
+      currentUser.pitchLineup[emptySlotIdx] = f.id;
+    } else if (currentUser.pitchLineup.length < requiredSlots) {
+      currentUser.pitchLineup.push(f.id);
+    }
   }
   displayToast(`Successfully signed ${f.name} for $${f.price.toLocaleString()}`, "success");
   playCelebrationChord();
@@ -1254,8 +1576,8 @@ window.triggerTransferOut = async function(player) {
 document.getElementById("btn-run-audit").addEventListener("click", () => {
   const violations = [];
   if (currentUser.budget < 0) violations.push("Negative Liquidity: Capital balance is overdrawn.");
-  if ((currentUser.squad || []).length < 5) {
-    violations.push(`Incomplete Starting XI: Has ${currentUser.squad.length} / 5 contracts required for matchplay.`);
+  if ((currentUser.squad || []).length < MIN_SQUAD_CAPACITY) {
+    violations.push(`Incomplete Starting XI: Has ${currentUser.squad.length} / ${MIN_SQUAD_CAPACITY} contracts required for matchplay.`);
   }
 
   const counts = {};
@@ -1284,27 +1606,36 @@ document.getElementById("btn-run-audit").addEventListener("click", () => {
   }
 });
 
+function setActiveFormation(newFmt) {
+  const validFmt = getFormationKey(newFmt);
+  currentUser.formation = validFmt;
+  if (isBackendLive) {
+    fetch(`/api/tactics?playerId=${currentUser.id}&action=setFormation&formation=${validFmt}`, { method: "POST" })
+      .catch(err => console.warn("Backend formation sync error:", err));
+  }
+  const def = getFormationDef(validFmt);
+  displayToast(`Tactical Plan changed to ${def.name}`, "success");
+  playMechanicalTick();
+  renderMasterUI();
+}
+
 // Formation Plan Select Trigger
 const planSelectDropdown = document.getElementById("formation-plan-select");
 if (planSelectDropdown) {
-  planSelectDropdown.addEventListener("change", (e) => {
-    const newFmt = e.target.value;
-    currentUser.formation = newFmt;
-    if (isBackendLive) {
-      fetch(`/api/tactics?playerId=${currentUser.id}&action=setFormation&formation=${newFmt}`, { method: "POST" })
-        .catch(err => console.warn("Backend formation sync error:", err));
-    }
-    const def = formationDefinitions[newFmt];
-    displayToast(`Tactical Plan changed to ${def ? def.name : newFmt}`, "success");
-    playMechanicalTick();
-    renderMasterUI();
-  });
+  planSelectDropdown.addEventListener("change", (e) => setActiveFormation(e.target.value));
 }
+
+document.querySelectorAll(".f-chip[data-formation]").forEach(chip => {
+  chip.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setActiveFormation(chip.dataset.formation);
+    switchActiveView("view-tactics");
+  });
+});
 
 // Smart Auto-Select (Intelligently fills the chosen tactical plan from owned inventory)
 document.getElementById("btn-smart-fill").addEventListener("click", () => {
-  const currentFmtKey = currentUser.formation || "1-2-1";
-  const def = formationDefinitions[currentFmtKey] || formationDefinitions["1-2-1"];
+  const def = getFormationDef(currentUser.formation);
   const squad = (currentUser.squad || []).map(id => footballers.find(f => f.id === id)).filter(Boolean);
 
   if (squad.length === 0) {
@@ -1343,19 +1674,41 @@ document.getElementById("btn-smart-fill").addEventListener("click", () => {
   });
 
   currentUser.pitchLineup = newLineup;
+  const assignedCount = newLineup.filter(Boolean).length;
   if (isBackendLive) {
     fetch(`/api/tactics?playerId=${currentUser.id}&action=setLineup&lineup=${newLineup.join(",")}`, { method: "POST" })
       .catch(err => console.warn("Backend lineup sync error:", err));
   }
-  displayToast("Optimized tactical plan auto-assigned!", "success");
+  displayToast(`Auto-assigned ${assignedCount} starter${assignedCount === 1 ? "" : "s"} to ${def.name}!`, "success");
   playCelebrationChord();
   renderMasterUI();
 });
+
+// Reset Freeform Positions
+const btnResetFreeLayout = document.getElementById("btn-reset-free-layout");
+if (btnResetFreeLayout) {
+  btnResetFreeLayout.addEventListener("click", () => {
+    currentUser.freePositions = DEFAULT_FREE_COORDS.map(p => [...p]);
+    if (isBackendLive) {
+      fetch(`/api/tactics?playerId=${currentUser.id}&action=resetFreePositions`, { method: "POST" })
+        .catch(err => console.warn("Backend reset free positions error:", err));
+    }
+    displayToast("Freeform pitch layout reset to balanced XI.", "info");
+    playMechanicalTick();
+    renderTacticalPitchField();
+  });
+}
 
 // Bench All Players
 const btnBenchAll = document.getElementById("btn-bench-all");
 if (btnBenchAll) {
   btnBenchAll.addEventListener("click", () => {
+    const activeOnPitch = (currentUser.pitchLineup || []).some(id => id > 0);
+    if (!activeOnPitch) {
+      displayToast("Pitch is already empty — all players are on the bench.", "info");
+      return;
+    }
+    activeSwapSourceSlot = null;
     currentUser.pitchLineup = [];
     if (isBackendLive) {
       fetch(`/api/tactics?playerId=${currentUser.id}&action=setLineup&lineup=`, { method: "POST" })
@@ -1625,6 +1978,9 @@ navSegmentItems.forEach(item => {
 });
 
 window.switchActiveView = function(viewId) {
+  if (activeSwapSourceSlot !== null) {
+    activeSwapSourceSlot = null;
+  }
   navSegmentItems.forEach(btn => {
     if (btn.getAttribute("data-view") === viewId) btn.classList.add("active");
     else btn.classList.remove("active");
@@ -1642,8 +1998,17 @@ window.switchActiveView = function(viewId) {
     history.replaceState(null, '', '#' + viewId);
   } catch (e) {}
 
+  if (viewId === "view-tactics") {
+    requestAnimationFrame(resizePlanSelect);
+  }
+
   window.scrollTo({ top: 0, behavior: "smooth" });
 };
+
+window.addEventListener("resize", resizePlanSelect);
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(resizePlanSelect);
+}
 
 // Search & Filtering
 marketSearchField.addEventListener("input", () => {
@@ -1733,7 +2098,13 @@ function openSlotPickerModal(slotIndex, posCode, label) {
   const benchPlayers = (currentUser.squad || [])
     .filter(id => !startersSet.has(id))
     .map(id => footballers.find(f => f.id === id))
-    .filter(Boolean);
+    .filter(Boolean)
+    .sort((a, b) => {
+      const aMatch = a.pos === posCode ? 1 : 0;
+      const bMatch = b.pos === posCode ? 1 : 0;
+      if (aMatch !== bMatch) return bMatch - aMatch;
+      return b.points - a.points;
+    });
 
   if (benchPlayers.length === 0) {
     if (slotPickerCandidates) {
@@ -1749,13 +2120,21 @@ function openSlotPickerModal(slotIndex, posCode, label) {
     return;
   }
 
+  const isAnyFit = posCode === "ANY";
+  if (slotPickerSubtext) {
+    slotPickerSubtext.textContent = isAnyFit
+      ? "Select any owned footballer from your inventory to place on this free pitch spot."
+      : "Select an owned footballer from your inventory to deploy into this tactical position.";
+  }
+
   benchPlayers.forEach(f => {
-    const isMatchingPos = f.pos === posCode;
+    const isMatchingPos = isAnyFit || f.pos === posCode;
+    const badgeLabel = isAnyFit ? f.pos : (isMatchingPos ? `${f.pos} • FIT` : f.pos);
     const card = document.createElement("div");
-    card.className = "slot-candidate-card";
+    card.className = "slot-candidate-card" + (!isAnyFit && isMatchingPos ? " slot-candidate-match" : "");
     card.innerHTML = `
       <div class="slot-cand-header">
-        <span class="pos-badge" style="${isMatchingPos ? 'background: rgba(198, 243, 106, 0.15); color: var(--color-signature-lime);' : ''}">${f.pos}</span>
+        <span class="pos-badge" style="${isMatchingPos ? 'background: rgba(198, 243, 106, 0.18); color: var(--color-signature-lime);' : ''}">${badgeLabel}</span>
         <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--color-signature-lime); font-weight: 700;">$${f.price.toLocaleString()}</span>
       </div>
       <div>
@@ -1781,14 +2160,19 @@ function openSlotPickerModal(slotIndex, posCode, label) {
   });
 }
 
-function openTokenActionModal(player, slotIndex) {
+let currentModalSlotPos = null;
+let currentModalSlotLabel = "Position";
+
+function openTokenActionModal(player, slotIndex, slotPos = null, slotLabel = "Position") {
   currentModalSlotIndex = slotIndex;
   currentModalPlayer = player;
+  currentModalSlotPos = slotPos || player.pos;
+  currentModalSlotLabel = slotLabel || "Position";
   if (!modalTokenAction) return;
 
   modalTokenAction.classList.add("active");
   if (tokenActionPlayerName) tokenActionPlayerName.textContent = player.name;
-  if (tokenActionPlayerMeta) tokenActionPlayerMeta.textContent = `${player.pos} • ${player.club} • $${player.price.toLocaleString()} • ${player.points} PTS (Slot #${slotIndex + 1})`;
+  if (tokenActionPlayerMeta) tokenActionPlayerMeta.textContent = `${player.pos} • ${player.club} • $${player.price.toLocaleString()} • ${player.points} PTS (Slot #${slotIndex + 1} · ${currentModalSlotLabel})`;
 }
 
 if (btnCloseSlotPicker) btnCloseSlotPicker.addEventListener("click", () => modalSlotPicker.classList.remove("active"));
@@ -1796,11 +2180,38 @@ if (btnCancelSlotPicker) btnCancelSlotPicker.addEventListener("click", () => mod
 
 if (btnCloseTokenAction) btnCloseTokenAction.addEventListener("click", () => modalTokenAction.classList.remove("active"));
 
+// Close modals on backdrop click or Escape key (unless roulette wheel is actively spinning)
+[
+  { el: modalSlotPicker, canClose: () => true },
+  { el: modalTokenAction, canClose: () => true },
+  { el: modalRoulette, canClose: () => !isRouletteSpinning }
+].forEach(({ el, canClose }) => {
+  if (!el) return;
+  el.addEventListener("click", (e) => {
+    if (e.target === el && canClose()) {
+      el.classList.remove("active");
+    }
+  });
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (modalTokenAction?.classList.contains("active")) modalTokenAction.classList.remove("active");
+  if (modalSlotPicker?.classList.contains("active")) modalSlotPicker.classList.remove("active");
+  if (modalRoulette?.classList.contains("active") && !isRouletteSpinning) modalRoulette.classList.remove("active");
+  if (activeSwapSourceSlot !== null) {
+    activeSwapSourceSlot = null;
+    renderTacticalPitchField();
+    displayToast("Position swap cancelled.", "info");
+  }
+});
+
 if (btnActionSwapSlot) {
   btnActionSwapSlot.addEventListener("click", () => {
     activeSwapSourceSlot = currentModalSlotIndex;
     modalTokenAction.classList.remove("active");
-    displayToast(`Swap Mode Active: Click any other slot on the pitch to swap with ${currentModalPlayer.name}.`, "info");
+    renderTacticalPitchField();
+    displayToast(`Swap Mode: Click any slot to swap with ${currentModalPlayer.name} (Esc to cancel).`, "info");
     playMechanicalTick();
   });
 }
@@ -1815,7 +2226,7 @@ if (btnActionBenchPlayer) {
 if (btnActionReplaceInv) {
   btnActionReplaceInv.addEventListener("click", () => {
     modalTokenAction.classList.remove("active");
-    openSlotPickerModal(currentModalSlotIndex, currentModalPlayer.pos, "Position");
+    openSlotPickerModal(currentModalSlotIndex, currentModalSlotPos || currentModalPlayer.pos, currentModalSlotLabel);
   });
 }
 
@@ -1848,8 +2259,7 @@ window.benchPlayerById = async function(id) {
 
 window.deployBenchPlayerToPitch = async function(id) {
   if (!Array.isArray(currentUser.pitchLineup)) currentUser.pitchLineup = [];
-  const currentFmtKey = currentUser.formation || "1-2-1";
-  const def = formationDefinitions[currentFmtKey] || formationDefinitions["1-2-1"];
+  const def = getFormationDef(currentUser.formation);
   const totalSlots = def.strata.reduce((acc, r) => acc + r.slots, 0);
 
   // If player is already on pitch in another slot, clear that slot

@@ -10,28 +10,28 @@ public class TacticsInventoryTest {
         Player manager = new Player(999, "TacticsMaster", "pass123", 200000);
         
         // 1. Verify default formation and max capacity
-        assert manager.getFormation().equals("1-2-1") : "Default formation should be 1-2-1";
-        assert Player.MAX_SQUAD_CAPACITY == 11 : "MAX_SQUAD_CAPACITY should be 11";
-        assert Player.MIN_SQUAD_CAPACITY == 5 : "MIN_SQUAD_CAPACITY should be 5";
-        System.out.println("✔ Default formation and squad capacities verified.");
+        assert manager.getFormation().equals("4-3-3") : "Default formation should be 4-3-3";
+        assert Player.MAX_SQUAD_CAPACITY == 15 : "MAX_SQUAD_CAPACITY should be 15";
+        assert Player.MIN_SQUAD_CAPACITY == 11 : "MIN_SQUAD_CAPACITY should be 11";
+        System.out.println("✔ Default formation (4-3-3) and 11-player squad capacities verified.");
         
-        // 2. Buy 7 footballers into inventory (exceeding old 5 cap)
-        for (int i = 1; i <= 7; i++) {
+        // 2. Buy 13 footballers into inventory (11 starters + 2 bench reserves)
+        for (int i = 1; i <= 13; i++) {
             Footballer f = new Footballer(i, "Player_" + i, "Club_" + i, "League_1", "FWD", 10000, 20 + i, 2);
             boolean bought = manager.buyFootballer(f);
             assert bought : "Should successfully buy player " + i;
         }
-        assert manager.getSquad().size() == 7 : "Squad size should be 7";
-        System.out.println("✔ Successfully purchased 7 players into inventory (capacity > 5).");
+        assert manager.getSquad().size() == 13 : "Squad size should be 13";
+        System.out.println("✔ Successfully purchased 13 players into inventory (11 starters + reserves).");
         
-        // 3. Lineup check: 1-2-1 has 4 outfield + 1 GK = 5 slots
+        // 3. Lineup check: 4-3-3 has 10 outfield + 1 GK = 11 slots
         List<Integer> lineup = manager.getPitchLineup();
-        assert lineup.size() == 5 : "1-2-1 lineup should have 5 slots";
-        System.out.println("✔ Initial lineup slots: " + lineup);
+        assert lineup.size() == 11 : "4-3-3 lineup should have 11 slots";
+        System.out.println("✔ Initial 11-player lineup slots: " + lineup);
         
         // 4. Bench check
         List<Footballer> bench = manager.getBench();
-        assert bench.size() == 2 : "Bench should have 2 players (7 total - 5 starters)";
+        assert bench.size() == 2 : "Bench should have 2 players (13 total - 11 starters)";
         System.out.println("✔ Bench reserves correctly identified (" + bench.size() + " on bench): " 
                 + bench.get(0).getName() + ", " + bench.get(1).getName());
         
@@ -49,15 +49,22 @@ public class TacticsInventoryTest {
         assert manager.getPitchLineup().get(2) == benchPlayerId : "Slot 2 should now have bench player";
         System.out.println("✔ Bench player successfully deployed to pitch slot 2.");
         
-        // 7. Change formation to 2-1-1 and 4-3-3
+        // 7. Reject legacy 5-a-side formation and switch across real 11-player plans
         manager.setFormation("2-1-1");
-        assert manager.getFormation().equals("2-1-1") : "Formation should be 2-1-1";
-        assert manager.getPitchLineup().size() == 5 : "2-1-1 lineup should have 5 slots";
-        
-        manager.setFormation("4-3-3");
-        assert manager.getFormation().equals("4-3-3") : "Formation should be 4-3-3";
-        assert manager.getPitchLineup().size() == 11 : "4-3-3 lineup should have 11 slots";
-        System.out.println("✔ Formation switching verified for both 5-a-side and 11-a-side plans.");
+        assert manager.getFormation().equals("4-3-3") : "Legacy 2-1-1 plan should be rejected";
+
+        for (String plan : new String[]{"4-4-2", "4-2-3-1", "3-5-2", "3-4-3", "4-5-1", "5-3-2", "5-4-1", "FREE"}) {
+            manager.setFormation(plan);
+            assert manager.getFormation().equals(plan) : "Formation should be " + plan;
+            assert manager.getPitchLineup().size() == 11 : plan + " lineup should have 11 slots";
+        }
+        assert manager.setFreeSlotPosition(0, 33.5, 22.0) : "Should move free slot 0";
+        assert manager.getFreePositions()[0][0] == 33.5 && manager.getFreePositions()[0][1] == 22.0 : "Free coordinates should match";
+        manager.setFreeSlotPosition(1, -10.0, 150.0);
+        assert manager.getFreePositions()[1][0] >= 8.0 && manager.getFreePositions()[1][1] <= 92.0 : "Free coordinates should clamp";
+        manager.resetFreePositions();
+        assert manager.getFreePositions()[0][0] == 22.0 && manager.getFreePositions()[0][1] == 16.0 : "Free reset should restore defaults";
+        System.out.println("✔ Formation switching and FREE plan coordinates verified across real 11-a-side plans.");
         
         // 8. Remove from pitch / Bench player
         int removedId = manager.getPitchLineup().get(0);

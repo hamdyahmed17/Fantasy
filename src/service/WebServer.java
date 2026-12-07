@@ -149,7 +149,9 @@ public class WebServer {
                     json.append(starters.get(j));
                     if (j < starters.size() - 1) json.append(",");
                 }
-                json.append("]}");
+                json.append("],\"freePositions\":");
+                appendFreePositionsJson(json, p.getFreePositions());
+                json.append("}");
                 if (i < players.size() - 1) json.append(",");
             }
             json.append("]}");
@@ -264,9 +266,14 @@ public class WebServer {
             String msg = "Tactics updated";
 
             if ("setFormation".equalsIgnoreCase(action)) {
-                String fmt = params.getOrDefault("formation", "1-2-1");
-                player.setFormation(fmt);
-                msg = "Formation set to " + fmt;
+                String fmt = params.getOrDefault("formation", Player.DEFAULT_FORMATION);
+                if (Player.isValidFormation(fmt)) {
+                    player.setFormation(fmt);
+                    msg = "Formation set to " + player.getFormation();
+                } else {
+                    ok = false;
+                    msg = "Invalid 11-player formation: " + fmt;
+                }
             } else if ("setLineup".equalsIgnoreCase(action)) {
                 String rawLineup = params.getOrDefault("lineup", "");
                 List<Integer> list = new ArrayList<>();
@@ -293,6 +300,33 @@ public class WebServer {
                 int footballerId = Integer.parseInt(params.getOrDefault("footballerId", "0"));
                 ok = player.removeFromPitch(footballerId);
                 msg = ok ? "Player moved to inventory bench" : "Player not on pitch";
+            } else if ("moveFreeSlot".equalsIgnoreCase(action)) {
+                try {
+                    int slotIndex = Integer.parseInt(params.getOrDefault("slotIndex", "-1"));
+                    double x = Double.parseDouble(params.getOrDefault("x", "50"));
+                    double y = Double.parseDouble(params.getOrDefault("y", "50"));
+                    ok = player.setFreeSlotPosition(slotIndex, x, y);
+                    msg = ok ? "Moved slot " + (slotIndex + 1) : "Invalid free slot position";
+                } catch (NumberFormatException e) {
+                    ok = false;
+                    msg = "Invalid coordinates";
+                }
+            } else if ("setFreePositions".equalsIgnoreCase(action)) {
+                String rawPositions = params.getOrDefault("positions", "");
+                List<double[]> coords = new ArrayList<>();
+                for (String pair : rawPositions.split(";")) {
+                    String[] xy = pair.split(",");
+                    if (xy.length >= 2) {
+                        try {
+                            coords.add(new double[]{Double.parseDouble(xy[0].trim()), Double.parseDouble(xy[1].trim())});
+                        } catch (NumberFormatException ignored) {}
+                    }
+                }
+                player.setAllFreePositions(coords);
+                msg = "Custom pitch layout saved";
+            } else if ("resetFreePositions".equalsIgnoreCase(action)) {
+                player.resetFreePositions();
+                msg = "Free pitch positions reset";
             }
 
             if (ok) persist();
@@ -305,7 +339,9 @@ public class WebServer {
                 json.append(starters.get(i));
                 if (i < starters.size() - 1) json.append(",");
             }
-            json.append("]}");
+            json.append("],\"freePositions\":");
+            appendFreePositionsJson(json, player.getFreePositions());
+            json.append("}");
             sendJsonResponse(exchange, 200, json.toString());
         }
     }
@@ -479,6 +515,15 @@ public class WebServer {
     private static String escape(String s) {
         if (s == null) return "";
         return s.replace("\"", "\\\"");
+    }
+
+    private static void appendFreePositionsJson(StringBuilder json, double[][] coords) {
+        json.append("[");
+        for (int i = 0; i < coords.length; i++) {
+            json.append(String.format(Locale.US, "[%.1f,%.1f]", coords[i][0], coords[i][1]));
+            if (i < coords.length - 1) json.append(",");
+        }
+        json.append("]");
     }
 
     public static void main(String[] args) {

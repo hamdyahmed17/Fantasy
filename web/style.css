@@ -789,17 +789,18 @@ body.pitchcraft-body {
 }
 .sat-slots-mini-preview {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px;
   margin-bottom: 12px;
 }
 .mini-slot {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.72rem;
+  font-size: 0.6rem;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #B4BCB6;
@@ -1414,8 +1415,8 @@ body.pitchcraft-body {
 
 .holo-node {
   position: absolute;
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: #080D0A;
   border: 1.5px solid var(--color-signature-lime);
@@ -1431,14 +1432,20 @@ body.pitchcraft-body {
 }
 .node-lbl {
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: 0.52rem;
   font-weight: 700;
   color: var(--color-signature-lime);
 }
-.node-att { top: 22%; left: 50%; }
-.node-mid-l { top: 48%; left: 30%; }
-.node-mid-r { top: 48%; left: 70%; }
-.node-def { top: 72%; left: 50%; }
+.node-fwd-l { top: 18%; left: 24%; }
+.node-fwd-c { top: 16%; left: 50%; }
+.node-fwd-r { top: 18%; left: 76%; }
+.node-mid-l { top: 43%; left: 26%; }
+.node-mid-c { top: 45%; left: 50%; }
+.node-mid-r { top: 43%; left: 74%; }
+.node-def-lb { top: 68%; left: 16%; }
+.node-def-lcb { top: 70%; left: 38.6%; }
+.node-def-rcb { top: 70%; left: 61.4%; }
+.node-def-rb { top: 68%; left: 84%; }
 .node-gk { top: 88%; left: 50%; border-color: #F59E0B; }
 .node-gk .node-lbl { color: #F59E0B; }
 
@@ -1707,10 +1714,17 @@ body.pitchcraft-body {
 
 .pitch-top-toolbar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
+  gap: 14px 16px;
   margin-bottom: 22px;
   padding-top: 4px;
+}
+.formation-metadata {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
 }
 .fmt-code {
   font-family: var(--font-mono);
@@ -1725,11 +1739,14 @@ body.pitchcraft-body {
   font-size: 1.55rem;
   font-weight: 700;
   color: var(--color-warm-white);
+  white-space: nowrap;
 }
 
 .formation-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  flex-shrink: 0;
   gap: 10px;
 }
 
@@ -1740,6 +1757,7 @@ body.pitchcraft-body {
   padding: 6px 13px;
   border-radius: 5px;
   cursor: pointer;
+  white-space: nowrap;
   transition: all var(--duration-fast) var(--ease-apple);
   border: 1px solid transparent;
 }
@@ -1810,7 +1828,87 @@ body.pitchcraft-body {
   display: flex;
   flex-direction: column;
   justify-content: space-around;
-  padding: 30px 20px;
+  padding: 26px 14px;
+  box-sizing: border-box;
+}
+
+.pitch-five-strata .tactical-strata-overlay {
+  padding: 16px 14px;
+}
+
+.pitch-five-strata .strata-caption {
+  margin-bottom: 6px;
+}
+
+.pitch-five-strata .player-pitch-token {
+  padding: 6px 8px;
+}
+
+.pitch-five-strata .empty-pitch-slot {
+  height: 66px;
+}
+
+/* Freeform Interactive Canvas (FREE Plan) */
+.signature-dark-pitch.pitch-free-mode {
+  background-image:
+    linear-gradient(to right, rgba(198, 243, 106, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(198, 243, 106, 0.04) 1px, transparent 1px);
+  background-size: 10% 10%;
+}
+
+.freeform-pitch-canvas {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+
+.freeform-hud-banner {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(11, 13, 12, 0.8);
+  border: 1px solid rgba(198, 243, 106, 0.25);
+  color: var(--color-signature-lime);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.freeform-pitch-canvas .freeform-pitch-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 112px;
+  min-width: 0;
+  max-width: 118px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  z-index: 6;
+  transition: border-color var(--duration-fast) var(--ease-apple), box-shadow var(--duration-fast) var(--ease-apple), transform 0.12s ease;
+}
+
+.freeform-pitch-canvas .freeform-pitch-node:hover {
+  transform: translate(-50%, -50%) scale(1.03);
+  z-index: 12;
+}
+
+.freeform-pitch-canvas .freeform-pitch-node.free-dragging {
+  cursor: grabbing;
+  z-index: 50;
+  transform: translate(-50%, -50%) scale(1.07);
+  border-color: var(--color-signature-lime);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.85), 0 0 0 2px rgba(198, 243, 106, 0.5);
+  transition: none;
 }
 
 .strata-row {
@@ -1818,6 +1916,7 @@ body.pitchcraft-body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 100%;
 }
 
 .strata-caption {
@@ -1834,8 +1933,12 @@ body.pitchcraft-body {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 36px;
+  gap: 14px;
   width: 100%;
+}
+
+.strata-slots[data-slots="5"] {
+  gap: 10px;
 }
 
 /* ==========================================================================
@@ -1846,14 +1949,24 @@ body.pitchcraft-body {
   background: var(--color-graphite);
   border: 1px solid var(--border-hairline-bright);
   border-radius: 7px;
-  padding: 9px 13px;
-  min-width: 128px;
+  padding: 9px 10px;
+  flex: 0 1 124px;
+  min-width: 96px;
+  max-width: 128px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   cursor: pointer;
   transition: all var(--duration-fast) var(--ease-apple);
   box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.04) inset, 0 8px 20px rgba(0, 0, 0, 0.5);
+}
+
+.strata-slots[data-slots="5"] .player-pitch-token {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 118px;
+  padding: 8px 6px;
 }
 .player-pitch-token:hover {
   transform: translateY(-3px);
@@ -1912,13 +2025,22 @@ body.pitchcraft-body {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-width: 128px;
+  flex: 0 1 124px;
+  min-width: 96px;
+  max-width: 128px;
   height: 78px;
+  padding: 0 6px;
+  box-sizing: border-box;
   border: 1px dashed var(--border-hairline-bright);
   border-radius: 7px;
   background: rgba(11, 13, 12, 0.45);
   cursor: pointer;
   transition: all var(--duration-fast) var(--ease-apple);
+}
+.strata-slots[data-slots="5"] .empty-pitch-slot {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 118px;
 }
 .empty-pitch-slot:hover {
   border-color: var(--color-signature-lime);
@@ -1998,6 +2120,12 @@ body.pitchcraft-body {
 }
 
 /* Editorial Data Table */
+.roster-table-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .editorial-data-table {
   width: 100%;
   border-collapse: collapse;
@@ -2030,6 +2158,7 @@ body.pitchcraft-body {
 .tpc-avatar {
   width: 30px;
   height: 30px;
+  flex-shrink: 0;
   border-radius: 5px;
   background: var(--color-graphite-elevated);
   border: 1px solid var(--border-hairline);
@@ -2071,6 +2200,7 @@ body.pitchcraft-body {
   padding: 4px 9px;
   border-radius: 4px;
   cursor: pointer;
+  white-space: nowrap;
   transition: all var(--duration-fast) var(--ease-apple);
 }
 .btn-release-action:hover {
@@ -2080,6 +2210,58 @@ body.pitchcraft-body {
 }
 
 /* Empty Roster State */
+/* Interactive Swap, OOP & Position Fit Enhancements */
+.player-pitch-token.swap-source-active {
+  border-color: var(--color-signature-lime);
+  box-shadow: 0 0 0 2px rgba(198, 243, 106, 0.45), 0 12px 28px rgba(0, 0, 0, 0.75);
+  animation: swap-pulse 1.3s ease-in-out infinite;
+}
+
+@keyframes swap-pulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(198, 243, 106, 0.45), 0 12px 28px rgba(0, 0, 0, 0.75); }
+  50% { box-shadow: 0 0 0 4px rgba(198, 243, 106, 0.75), 0 14px 32px rgba(198, 243, 106, 0.25); }
+}
+
+.player-pitch-token.token-oop .token-role-pill {
+  background: rgba(245, 158, 11, 0.16);
+  color: #FBBF24;
+}
+
+.empty-pitch-slot.swap-target-ready {
+  border-color: var(--color-signature-lime);
+  background: rgba(198, 243, 106, 0.08);
+}
+
+.slot-candidate-card.slot-candidate-match {
+  border-color: rgba(198, 243, 106, 0.35);
+  background: linear-gradient(160deg, rgba(198, 243, 106, 0.05) 0%, var(--color-obsidian) 100%);
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--color-signature-lime);
+  outline-offset: 2px;
+}
+
+.apple-dropdown:focus-visible,
+.plan-select:focus-visible,
+.market-search-shell input:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(198, 243, 106, 0.25);
+}
+
+.timeline-event-stream::-webkit-scrollbar,
+.slot-picker-candidates-grid::-webkit-scrollbar {
+  width: 6px;
+}
+
+.timeline-event-stream::-webkit-scrollbar-thumb,
+.slot-picker-candidates-grid::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
 .empty-roster-placeholder {
   text-align: center;
   padding: 40px 20px;
@@ -3093,12 +3275,14 @@ body.pitchcraft-body {
    ========================================================================== */
 .editorial-toast-shelf {
   position: fixed;
-  bottom: 28px;
+  bottom: 84px;
   right: 28px;
   z-index: 9999;
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
   gap: 10px;
+  max-width: calc(100vw - 32px);
   pointer-events: none;
 }
 
@@ -3438,6 +3622,32 @@ body.pitchcraft-body {
   letter-spacing: 0.06em;
 }
 
+@media (max-width: 1320px) {
+  .nav-label-full {
+    display: none;
+  }
+  .nav-label-short {
+    display: inline;
+  }
+  .header-inner {
+    padding: 0 18px 0 16px;
+    gap: 12px;
+  }
+  .brand-name {
+    font-size: 0.96rem;
+    letter-spacing: 0.16em;
+  }
+  .nav-link-btn {
+    padding: 0 10px;
+    font-size: 0.78rem;
+    gap: 5px;
+  }
+  .nav-telemetry-capsule {
+    padding: 5px 12px;
+    gap: 8px;
+  }
+}
+
 @media (max-width: 1200px) {
   .cinematic-editorial-hero {
     padding: 36px 28px 44px;
@@ -3468,32 +3678,6 @@ body.pitchcraft-body {
   }
 }
 
-@media (max-width: 1320px) {
-  .nav-label-full {
-    display: none;
-  }
-  .nav-label-short {
-    display: inline;
-  }
-  .header-inner {
-    padding: 0 18px 0 16px;
-    gap: 12px;
-  }
-  .brand-name {
-    font-size: 0.96rem;
-    letter-spacing: 0.16em;
-  }
-  .nav-link-btn {
-    padding: 0 10px;
-    font-size: 0.78rem;
-    gap: 5px;
-  }
-  .nav-telemetry-capsule {
-    padding: 5px 12px;
-    gap: 8px;
-  }
-}
-
 @media (max-width: 1040px) {
   .editorial-header {
     top: 0;
@@ -3501,6 +3685,7 @@ body.pitchcraft-body {
     right: 0;
     width: 100%;
     max-width: 100vw;
+    margin: 0;
     padding: env(safe-area-inset-top, 6px) 8px 6px;
     box-sizing: border-box;
     background: rgba(11, 13, 12, 0.94);
@@ -3605,7 +3790,7 @@ body.pitchcraft-body {
   }
 
   .editorial-workspace {
-    padding: 96px 12px calc(64px + env(safe-area-inset-bottom, 0px));
+    padding: 18px 12px calc(82px + env(safe-area-inset-bottom, 0px));
     width: 100%;
     max-width: 100vw;
     box-sizing: border-box;
@@ -3725,14 +3910,15 @@ body.pitchcraft-body {
     margin-top: 1px;
   }
   .sat-telemetry-row {
-    padding: 5px 8px;
-    gap: 6px;
+    padding: 6px 10px;
+    gap: 8px;
+    margin-bottom: 6px;
   }
-  .sat-telemetry-item .st-lbl {
+  .sat-kpi-sub {
     font-size: 0.50rem;
   }
-  .sat-telemetry-item .st-val {
-    font-size: 0.72rem;
+  .sat-kpi-val {
+    font-size: 0.78rem;
   }
   .satellite-pitch-state {
     display: none;
@@ -3815,30 +4001,28 @@ body.pitchcraft-body {
     height: 36px;
     font-size: 1rem;
   }
-  .spec-headline {
-    font-size: 1.15rem;
+  .spec-oversized-metric {
+    font-size: 1.75rem;
   }
-  .spec-metric-strip {
-    padding: 10px 12px;
-  }
-  .spec-metric-number {
-    font-size: 1.3rem;
-  }
-  .spec-narrative {
+  .spec-body-manifesto {
     font-size: 0.80rem;
     line-height: 1.45;
   }
+  .spec-tactical-blueprint-diagram {
+    padding: 10px 12px;
+  }
+  .spec-valuation-telemetry-box {
+    padding: 10px;
+    gap: 6px;
+  }
+  .vti-val {
+    font-size: 0.82rem;
+  }
 
-  .editorial-magazine-feature {
+  .editorial-magazine-spread {
     gap: 20px;
   }
   .magazine-feature-flagship {
-    padding: 20px 14px;
-    border-radius: 14px;
-    width: 100%;
-    box-sizing: border-box;
-  }
-  .flagship-pitch-arena {
     padding: 20px 14px;
     border-radius: 14px;
     width: 100%;
@@ -3888,12 +4072,6 @@ body.pitchcraft-body {
     gap: 6px;
     margin-bottom: 18px;
   }
-  .flagship-headline {
-    font-size: clamp(1.6rem, 5.5vw, 2.1rem);
-  }
-  .flagship-editorial-text p {
-    font-size: 0.82rem;
-  }
   .flagship-cta-link {
     width: 100%;
     height: 44px;
@@ -3905,26 +4083,32 @@ body.pitchcraft-body {
     max-width: 100%;
     min-width: 0;
   }
-  .pitch-hologram-card {
+  .holo-pitch-board {
     height: 220px;
     border-radius: 10px;
+    padding: 12px;
   }
   .magazine-duality-row {
     grid-template-columns: 1fr;
     gap: 14px;
     width: 100%;
   }
-  .exchange-editorial-card, .heap-editorial-card {
+  .duality-card {
     padding: 20px 14px;
     border-radius: 14px;
     width: 100%;
     box-sizing: border-box;
   }
-  .duality-headline {
+  .duality-title {
     font-size: 1.35rem;
   }
   .duality-desc {
     font-size: 0.82rem;
+  }
+  .star-ticker-item {
+    padding: 8px 10px;
+    font-size: 0.72rem;
+    gap: 6px;
   }
   .magazine-wheel-pavilion {
     padding: 20px 14px;
@@ -3971,8 +4155,26 @@ body.pitchcraft-body {
     justify-content: center;
     font-size: 0.88rem;
   }
-  .wheel-visual-stage {
+  .wheel-pavilion-visual {
     display: none;
+  }
+  .magazine-command-console {
+    padding: 16px 14px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .mcc-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .mcc-actions {
+    width: 100%;
+  }
+  .mcc-btn {
+    flex: 1 1 auto;
+    justify-content: center;
   }
 
   .table-scroll-wrap {
@@ -4067,13 +4269,16 @@ body.pitchcraft-body {
     height: 36px;
   }
   .signature-dark-pitch {
-    height: 520px;
+    height: 540px;
     width: 100%;
     max-width: 100%;
     min-width: 0;
     border-radius: 7px;
     box-sizing: border-box;
     overflow: hidden;
+  }
+  .signature-dark-pitch.pitch-five-strata {
+    height: 580px;
   }
   .tactical-strata-overlay {
     padding: 12px 2px;
@@ -4093,6 +4298,7 @@ body.pitchcraft-body {
     box-sizing: border-box;
   }
   .player-pitch-token {
+    flex: 0 0 auto;
     min-width: 0;
     width: calc(25% - 4px);
     max-width: 78px;
@@ -4100,6 +4306,12 @@ body.pitchcraft-body {
     border-radius: 5px;
     box-sizing: border-box;
     box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  }
+  .strata-slots[data-slots="5"] .player-pitch-token,
+  .strata-slots[data-slots="5"] .empty-pitch-slot {
+    flex: 0 0 auto;
+    width: calc(20% - 4px);
+    max-width: 64px;
   }
   .token-role-pill {
     font-size: 0.48rem;
@@ -4128,6 +4340,7 @@ body.pitchcraft-body {
     font-size: 0.54rem;
   }
   .empty-pitch-slot {
+    flex: 0 0 auto;
     min-width: 0;
     width: calc(25% - 4px);
     max-width: 78px;
@@ -4135,6 +4348,25 @@ body.pitchcraft-body {
     padding: 2px;
     box-sizing: border-box;
     border-radius: 5px;
+  }
+  .strata-slots[data-slots="5"] .eps-pos-name {
+    font-size: 0.42rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+  .freeform-hud-banner {
+    font-size: 0.48rem;
+    padding: 3px 8px;
+    max-width: 92%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .freeform-pitch-node {
+    width: 70px !important;
+    max-width: 72px !important;
+    padding: 4px 2px !important;
   }
   .eps-plus {
     font-size: 0.75rem;
@@ -4220,15 +4452,13 @@ body.pitchcraft-body {
     overflow: hidden;
   }
   .full-standings-table, .editorial-data-table {
-    display: block;
     width: 100%;
-    max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    font-size: 0.72rem;
+    min-width: 520px;
+    font-size: 0.74rem;
   }
-  .full-standings-table th, .full-standings-table td {
-    padding: 8px 8px;
+  .full-standings-table th, .full-standings-table td,
+  .editorial-data-table th, .editorial-data-table td {
+    padding: 9px 10px;
     white-space: nowrap;
   }
 
@@ -4324,12 +4554,11 @@ body.pitchcraft-body {
     width: 100%;
   }
   .player-trading-grid {
-    grid-template-columns: 1fr;
-    gap: 10px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
     width: 100%;
   }
-  .player-contract-card {
-    padding: 14px 12px;
+  .editorial-player-card {
     border-radius: 10px;
     width: 100%;
     box-sizing: border-box;
@@ -4420,6 +4649,12 @@ body.pitchcraft-body {
   .token-action-btn {
     padding: 10px 12px;
   }
+  .editorial-toast-shelf {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    right: 12px;
+    left: 12px;
+    max-width: none;
+  }
   .floating-lucky-wheel-pill {
     bottom: calc(14px + env(safe-area-inset-bottom, 0px));
     right: 14px;
@@ -4427,6 +4662,13 @@ body.pitchcraft-body {
     font-size: 0.74rem;
     z-index: 1000;
     box-shadow: 0 10px 30px rgba(0,0,0,0.85), 0 0 16px rgba(255,215,0,0.3);
+  }
+}
+
+@media (max-width: 640px) {
+  .player-trading-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 }
 
@@ -4533,10 +4775,6 @@ body.pitchcraft-body {
   background: var(--border-hairline);
 }
 
-@media (max-width: 768px) {
-  .inv-kpi-divider { display: none; }
-}
-
 .status-badge-starter {
   display: inline-flex;
   align-items: center;
@@ -4603,15 +4841,19 @@ body.pitchcraft-body {
 .formation-selector-wrapper {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px 16px;
   flex-wrap: wrap;
   margin-top: 4px;
+  max-width: 100%;
 }
 
 .plan-dropdown-container {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .plan-label {
@@ -4620,6 +4862,7 @@ body.pitchcraft-body {
   letter-spacing: 0.08em;
   color: var(--color-muted-silver);
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .plan-select {
@@ -4632,6 +4875,12 @@ body.pitchcraft-body {
   padding: 6px 12px !important;
   border-radius: 6px !important;
   cursor: pointer;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  field-sizing: content;
+  text-overflow: ellipsis;
+  transition: width 0.18s var(--ease-apple), border-color var(--duration-fast) var(--ease-apple), box-shadow var(--duration-fast) var(--ease-apple);
 }
 
 .plan-select:hover, .plan-select:focus {

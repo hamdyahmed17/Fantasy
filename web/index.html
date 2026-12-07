@@ -76,7 +76,7 @@
       <div class="nav-telemetry-capsule">
         <div class="telemetry-item">
           <span class="ti-lbl">LIQUIDITY</span>
-          <span class="ti-data lime-accent" id="hud-budget-text">00,000</span>
+          <span class="ti-data lime-accent" id="hud-budget-text">$100,000</span>
         </div>
 
         <div class="telemetry-divider"></div>
@@ -194,20 +194,20 @@
             <div class="satellite-card satellite-crown-asset">
               <div class="sat-badge-row">
                 <span class="sat-label">CROWN ASSET SPOTLIGHT</span>
-                <span class="sat-ovr">91 OVR</span>
+                <span class="sat-ovr" id="sat-spotlight-ovr">91 OVR</span>
               </div>
               <div class="sat-player-identity">
-                <div class="sat-player-name">MOHAMED SALAH</div>
-                <div class="sat-player-club">LIVERPOOL FC // RIGHT WING</div>
+                <div class="sat-player-name" id="sat-spotlight-name">MOHAMED SALAH</div>
+                <div class="sat-player-club" id="sat-spotlight-club">LIVERPOOL FC // FWD</div>
               </div>
               <div class="sat-telemetry-row">
                 <div class="sat-metric">
                   <span class="sat-kpi-sub">DYNAMIC VALUE</span>
-                  <span class="sat-kpi-val">4,000,000</span>
+                  <span class="sat-kpi-val" id="sat-spotlight-price">$16,000</span>
                 </div>
                 <div class="sat-metric">
                   <span class="sat-kpi-sub">FANTASY PTS</span>
-                  <span class="sat-kpi-val lime-accent">+75 PTS</span>
+                  <span class="sat-kpi-val lime-accent" id="sat-spotlight-pts">+35 PTS</span>
                 </div>
               </div>
               <div class="sat-footer-tag">
@@ -220,20 +220,26 @@
             <div class="satellite-card satellite-pitch-state">
               <div class="sat-badge-row">
                 <span class="sat-label">TACTICAL FORMATION</span>
-                <span class="sat-pill-active">SYNERGY 98%</span>
+                <span class="sat-pill-active">STARTING XI</span>
               </div>
-              <div class="sat-formation-title">DIAMOND 1-2-1</div>
-              <p class="sat-formation-desc">Optimized spatial geometry: 1 Striker, 2 Midfield anchors, 1 Sweeper-back, 1 Goalkeeper.</p>
-              <div class="sat-slots-mini-preview">
-                <span class="mini-slot attack" title="Attack">▲</span>
-                <span class="mini-slot mid" title="Midfield">●</span>
-                <span class="mini-slot mid" title="Midfield">●</span>
-                <span class="mini-slot def" title="Defense">■</span>
+              <div class="sat-formation-title" id="sat-formation-title">4-3-3 TOTAL FOOTBALL</div>
+              <p class="sat-formation-desc" id="sat-formation-desc">Full 11-man tactical geometry: 3 Forwards, 3 Midfielders, 4 Defenders, 1 Goalkeeper.</p>
+              <div class="sat-slots-mini-preview" id="sat-slots-mini-preview">
+                <span class="mini-slot attack" title="Forward">▲</span>
+                <span class="mini-slot attack" title="Forward">▲</span>
+                <span class="mini-slot attack" title="Forward">▲</span>
+                <span class="mini-slot mid" title="Midfielder">●</span>
+                <span class="mini-slot mid" title="Midfielder">●</span>
+                <span class="mini-slot mid" title="Midfielder">●</span>
+                <span class="mini-slot def" title="Defender">■</span>
+                <span class="mini-slot def" title="Defender">■</span>
+                <span class="mini-slot def" title="Defender">■</span>
+                <span class="mini-slot def" title="Defender">■</span>
                 <span class="mini-slot gk" title="Keeper">◆</span>
               </div>
               <div class="sat-footer-tag">
                 <span class="sat-pulse-bullet"></span>
-                <span>PRIORITYQUEUE SEED #1</span>
+                <span>11-PLAYER STARTING XI ACTIVE</span>
               </div>
             </div>
 
@@ -248,7 +254,7 @@
             </button>
             <button class="dock-btn-secondary" onclick="switchActiveView('view-market')">
               <span>Scout Transfer Exchange</span>
-              <span class="dock-price-pill">&euro;24M POOL</span>
+              <span class="dock-price-pill">$100K CAPITAL</span>
             </button>
             <button class="dock-btn-ghost" onclick="switchActiveView('view-inventory')">
               <span>Enter Player Inventory Vault &rarr;</span>
@@ -288,9 +294,9 @@
               </div>
             </div>
 
-            <div class="spec-oversized-metric" id="kpi-budget-display">00,000</div>
+            <div class="spec-oversized-metric" id="kpi-budget-display">$100,000</div>
             <p class="spec-body-manifesto">
-              Audited managerial liquidity reserve allocated from initial 00K capital pool. Verified under UEFA Financial Fair Play rules.
+              Audited managerial liquidity reserve allocated from initial $100K capital pool. Verified under UEFA Financial Fair Play rules.
             </p>
 
             <div class="spec-gauge-wrapper">
@@ -298,7 +304,7 @@
                 <div class="spec-gauge-fill" id="bento-budget-burn-fill" style="width: 100%;"></div>
               </div>
               <div class="spec-gauge-labels">
-                <span>AVAILABLE: <strong id="bento-stat-net-cash">00,000</strong></span>
+                <span>AVAILABLE: <strong id="bento-stat-net-cash">$100,000</strong></span>
                 <span>ZERO DEBT COMPLIANT</span>
               </div>
             </div>
@@ -321,22 +327,21 @@
               </div>
             </div>
 
-            <div class="spec-oversized-metric lime-accent" id="kpi-squad-display">0 / 11</div>
+            <div class="spec-oversized-metric lime-accent" id="kpi-squad-display">0 / 15</div>
             <p class="spec-body-manifesto">
-              Active footballer contracts registered in RAM. Five starting slots deployed on the pitch with remaining players on bench depth.
+              Active footballer contracts registered in RAM. Eleven starting XI slots deployed on the pitch with up to 4 players on bench depth.
             </p>
 
             <div class="spec-tactical-blueprint-diagram">
-              <div class="blueprint-pitch-mini">
-                <div class="bp-slot bp-att" title="Striker">▲ <span>ATT</span></div>
-                <div class="bp-slot bp-mid1" title="Midfield Left">● <span>MID</span></div>
-                <div class="bp-slot bp-mid2" title="Midfield Right">● <span>MID</span></div>
-                <div class="bp-slot bp-def" title="Defender">■ <span>DEF</span></div>
-                <div class="bp-slot bp-gk" title="Goalkeeper">◆ <span>GK</span></div>
+              <div class="blueprint-pitch-mini" id="blueprint-pitch-mini">
+                <div class="bp-slot bp-att" title="Forwards">▲▲▲ <span>3 FWD</span></div>
+                <div class="bp-slot bp-mid1" title="Midfielders">●●● <span>3 MID</span></div>
+                <div class="bp-slot bp-def" title="Defenders">■■■■ <span>4 DEF</span></div>
+                <div class="bp-slot bp-gk" title="Goalkeeper">◆ <span>1 GK</span></div>
               </div>
               <div class="blueprint-info">
                 <span class="bp-lbl">ACTIVE FORMATION:</span>
-                <span class="bp-val" id="stat-current-formation">1-2-1 DIAMOND</span>
+                <span class="bp-val" id="stat-current-formation">4-3-3 TOTAL FOOTBALL</span>
               </div>
             </div>
 
@@ -354,7 +359,7 @@
               </div>
               <div class="spec-head-meta">
                 <span class="spec-kpi-sub">MAX-HEAP TOURNAMENT</span>
-                <span class="spec-status-pill pill-gold">€50,000 PURSE</span>
+                <span class="spec-status-pill pill-gold">$50,000 PURSE</span>
               </div>
             </div>
 
@@ -380,8 +385,8 @@
               </div>
               <div class="vti-divider"></div>
               <div class="val-telemetry-item">
-                <span class="vti-lbl">DELTA RULE</span>
-                <span class="vti-val text-gold">+K / GOAL</span>
+                <span class="vti-lbl">CAPITAL POOL</span>
+                <span class="vti-val text-gold">$50,000 PRIZE</span>
               </div>
             </div>
 
@@ -409,16 +414,17 @@
               </div>
               <h3 class="flagship-title">The Architectural Pitch Arena</h3>
               <p class="flagship-description">
-                Experience total managerial autonomy over tactical geometry. Seamlessly cycle between Diamond 1-2-1, Pyramidal 2-1-1, Twin-Striker 1-1-2, Defensive Box 2-2-0, or Total 4-3-3 with instant pitch slot re-allocation and bench rotations.
+                Experience total managerial autonomy over 11-player tactical geometry. Seamlessly cycle between 4-3-3 Total Football, 4-4-2 Classic, 4-2-3-1 Playmaker, 3-5-2 Wingbacks, 3-4-3 Attack, 5-3-2 Counter, or Free Plan to drag and position every player freely anywhere on the pitch.
               </p>
               
               <!-- Interactive Formation Selector Strip -->
               <div class="flagship-formation-chips">
-                <span class="f-chip active">1-2-1 Diamond</span>
-                <span class="f-chip">2-1-1 Pyramid</span>
-                <span class="f-chip">1-1-2 Attack</span>
-                <span class="f-chip">2-2-0 Box</span>
-                <span class="f-chip">4-3-3 Total Football</span>
+                <span class="f-chip active" data-formation="4-3-3">4-3-3 Total Football</span>
+                <span class="f-chip" data-formation="4-4-2">4-4-2 Classic</span>
+                <span class="f-chip" data-formation="4-2-3-1">4-2-3-1 Playmaker</span>
+                <span class="f-chip" data-formation="3-5-2">3-5-2 Wingbacks</span>
+                <span class="f-chip" data-formation="3-4-3">3-4-3 Attack</span>
+                <span class="f-chip" data-formation="FREE">✦ Free Plan</span>
               </div>
 
               <div class="flagship-cta-link">
@@ -437,25 +443,38 @@
                   </div>
                   <div class="holo-penalty-box bottom"></div>
                   
-                  <!-- Formation Node Coordinates -->
-                  <div class="holo-node node-att" title="Forward Slot">
-                    <span class="node-pulse"></span>
-                    <span class="node-lbl">ATT</span>
+                  <!-- Formation Node Coordinates (11-Player 4-3-3) -->
+                  <div class="holo-node node-fwd-l" title="Left Wing">
+                    <span class="node-lbl">LW</span>
                   </div>
-                  <div class="holo-node node-mid-l" title="Midfield Slot Left">
-                    <span class="node-pulse"></span>
-                    <span class="node-lbl">MID</span>
+                  <div class="holo-node node-fwd-c" title="Striker">
+                    <span class="node-lbl">ST</span>
                   </div>
-                  <div class="holo-node node-mid-r" title="Midfield Slot Right">
-                    <span class="node-pulse"></span>
-                    <span class="node-lbl">MID</span>
+                  <div class="holo-node node-fwd-r" title="Right Wing">
+                    <span class="node-lbl">RW</span>
                   </div>
-                  <div class="holo-node node-def" title="Defense Slot">
-                    <span class="node-pulse"></span>
-                    <span class="node-lbl">DEF</span>
+                  <div class="holo-node node-mid-l" title="Left Midfield">
+                    <span class="node-lbl">CM</span>
+                  </div>
+                  <div class="holo-node node-mid-c" title="Central Midfield">
+                    <span class="node-lbl">CM</span>
+                  </div>
+                  <div class="holo-node node-mid-r" title="Right Midfield">
+                    <span class="node-lbl">CM</span>
+                  </div>
+                  <div class="holo-node node-def-lb" title="Left Back">
+                    <span class="node-lbl">LB</span>
+                  </div>
+                  <div class="holo-node node-def-lcb" title="Center Back">
+                    <span class="node-lbl">CB</span>
+                  </div>
+                  <div class="holo-node node-def-rcb" title="Center Back">
+                    <span class="node-lbl">CB</span>
+                  </div>
+                  <div class="holo-node node-def-rb" title="Right Back">
+                    <span class="node-lbl">RB</span>
                   </div>
                   <div class="holo-node node-gk" title="Goalkeeper Slot">
-                    <span class="node-pulse"></span>
                     <span class="node-lbl">GK</span>
                   </div>
                 </div>
@@ -478,27 +497,27 @@
             
             <h4 class="duality-title">Premier Trading Floor</h4>
             <p class="duality-desc">
-              Trade elite European superstars with zero latency. Dynamic market pricing automatically adjusts footballer valuation by +,000 per goal scored in real-time.
+              Trade elite European superstars with zero latency. Dynamic market pricing automatically adjusts footballer valuation by +$1,000 per goal scored in real-time.
             </p>
 
             <!-- Star Contract Mini Showcase -->
-            <div class="duality-star-tickers">
+            <div class="duality-star-tickers" id="overview-star-tickers">
               <div class="star-ticker-item">
                 <span class="sti-name">M. SALAH</span>
                 <span class="sti-club">LIV</span>
-                <span class="sti-price">&euro;24,000,000</span>
-                <span class="sti-pts lime-accent">+75 PTS</span>
+                <span class="sti-price">$16,000</span>
+                <span class="sti-pts lime-accent">+35 PTS</span>
               </div>
               <div class="star-ticker-item">
                 <span class="sti-name">E. HAALAND</span>
                 <span class="sti-club">MCI</span>
-                <span class="sti-price">&euro;15,000,000</span>
+                <span class="sti-price">$15,000</span>
                 <span class="sti-pts lime-accent">+30 PTS</span>
               </div>
               <div class="star-ticker-item">
                 <span class="sti-name">VINICIUS JR</span>
                 <span class="sti-club">RMA</span>
-                <span class="sti-price">&euro;14,500,000</span>
+                <span class="sti-price">$14,500</span>
                 <span class="sti-pts lime-accent">+28 PTS</span>
               </div>
             </div>
@@ -514,7 +533,7 @@
             <div class="duality-head-row">
               <div class="duality-index gold-text">03</div>
               <span class="duality-category gold-text">THE PODIUM</span>
-              <span class="duality-tag-gold">&euro;50,000 PURSE</span>
+              <span class="duality-tag-gold">$50,000 PURSE</span>
             </div>
 
             <div class="podium-monolith-crest">
@@ -666,7 +685,7 @@
           <div class="inventory-kpi-ribbon">
             <div class="inv-kpi-cell">
               <span class="inv-kpi-label">TOTAL CONTRACTS</span>
-              <span class="inv-kpi-value lime-accent" id="inv-total-count">0 / 11</span>
+              <span class="inv-kpi-value lime-accent" id="inv-total-count">0 / 15</span>
             </div>
             <div class="inv-kpi-divider"></div>
             <div class="inv-kpi-cell">
@@ -761,20 +780,23 @@
                 <div class="plan-dropdown-container">
                   <span class="plan-label">Plan / Formation:</span>
                   <select id="formation-plan-select" class="apple-dropdown plan-select">
-                    <option value="1-2-1">1-2-1 Diamond (1 DEF &bull; 2 MID &bull; 1 FWD)</option>
-                    <option value="2-1-1">2-1-1 Pyramid (2 DEF &bull; 1 MID &bull; 1 FWD)</option>
-                    <option value="1-1-2">1-1-2 Twin Attackers (1 DEF &bull; 1 MID &bull; 2 FWD)</option>
-                    <option value="2-2-0">2-2-0 High Press Box (2 DEF &bull; 2 MID &bull; 0 FWD)</option>
-                    <option value="1-3-0">1-3-0 Total Control (1 DEF &bull; 3 MID &bull; 0 FWD)</option>
-                    <option value="3-1-0">3-1-0 Iron Wall (3 DEF &bull; 1 MID &bull; 0 FWD)</option>
                     <option value="4-3-3">4-3-3 Total Football (4 DEF &bull; 3 MID &bull; 3 FWD)</option>
                     <option value="4-4-2">4-4-2 Classic Shape (4 DEF &bull; 4 MID &bull; 2 FWD)</option>
+                    <option value="4-2-3-1">4-2-3-1 Playmaker (4 DEF &bull; 2 CDM &bull; 3 CAM &bull; 1 FWD)</option>
                     <option value="3-5-2">3-5-2 Fluid Wingers (3 DEF &bull; 5 MID &bull; 2 FWD)</option>
+                    <option value="3-4-3">3-4-3 High Attack (3 DEF &bull; 4 MID &bull; 3 FWD)</option>
+                    <option value="4-5-1">4-5-1 Midfield Control (4 DEF &bull; 5 MID &bull; 1 FWD)</option>
+                    <option value="5-3-2">5-3-2 Wingback Counter (5 DEF &bull; 3 MID &bull; 2 FWD)</option>
+                    <option value="5-4-1">5-4-1 Defensive Fortress (5 DEF &bull; 4 MID &bull; 1 FWD)</option>
+                    <option value="FREE">FREE &mdash; Free Plan (Move Every Player Freely)</option>
                   </select>
                 </div>
               </div>
             </div>
             <div class="formation-actions">
+              <button class="btn-micro-action btn-ghost-action" id="btn-reset-free-layout" style="display: none;" title="Reset custom freeform positions">
+                <span>Reset Layout</span>
+              </button>
               <button class="btn-micro-action btn-ghost-action" id="btn-smart-fill" title="Auto-assign best owned players to tactical plan">
                 <span>Smart Auto-Select</span>
               </button>
@@ -844,7 +866,13 @@
                 <div class="strata-slots" id="slots-attack"></div>
               </div>
 
-              <!-- 2. MIDFIELD ROW -->
+              <!-- 2. ATTACKING MIDFIELD ROW (4-2-3-1) -->
+              <div class="strata-row strata-att-mid" style="display: none;">
+                <div class="strata-caption">ATTACKING MID</div>
+                <div class="strata-slots" id="slots-att-mid"></div>
+              </div>
+
+              <!-- 3. MIDFIELD ROW -->
               <div class="strata-row strata-midfield">
                 <div class="strata-caption">MIDFIELD</div>
                 <div class="strata-slots" id="slots-midfield"></div>
@@ -864,6 +892,9 @@
 
             </div>
 
+            <!-- Freeform Interactive Pitch Canvas (FREE Plan) -->
+            <div class="freeform-pitch-canvas" id="freeform-pitch-canvas" style="display: none;"></div>
+
           </div>
         </div>
 
@@ -877,7 +908,7 @@
                 <span class="panel-eyebrow">ROSTER COMPOSITION</span>
                 <h3 class="panel-title">Active Contracts</h3>
               </div>
-              <span class="counter-capsule" id="roster-counter-badge">0 / 5 SIGNED</span>
+              <span class="counter-capsule" id="roster-counter-badge">0 / 11 STARTERS</span>
             </div>
 
             <!-- Fair Play Diagnostic Notice -->
@@ -902,7 +933,7 @@
               <div class="empty-roster-placeholder" id="empty-roster-state">
                 <div class="empty-glyph">✦</div>
                 <h4>Roster Awaiting Signings</h4>
-                <p>Deploy your $100,000 startup capital on the Transfer Market to build your starting diamond squad.</p>
+                <p>Deploy your $100,000 startup capital on the Transfer Market to build your 11-player starting XI squad.</p>
                 <button class="btn-apple-secondary" onclick="switchActiveView('view-market')">
                   Open Transfer Market
                 </button>
@@ -1051,7 +1082,7 @@
           <div class="podium-eyebrow">MAX-HEAP TOURNAMENT RANKING &bull; PRIORITYQUEUE</div>
           <h2 class="podium-master-headline">Championship Podium</h2>
           <p class="podium-master-subline">
-            Top 3 managers automatically evaluated via high-efficiency Heap ranking. Champion receives the Golden Laurel and €50,000 cash purse.
+            Top 3 managers automatically evaluated via high-efficiency Heap ranking. Champion receives the Golden Laurel and $50,000 cash purse.
           </p>
 
           <div class="architectural-pedestals-stage">
@@ -1080,7 +1111,7 @@
               <div class="monolith-avatar-box avatar-gold" id="podium-char-1">1</div>
               <div class="monolith-manager-name text-gold" id="podium-name-1">-</div>
               <div class="monolith-points-value lime-accent" id="podium-pts-1">0 PTS</div>
-              <div class="champion-laurel-badge">LAUREL &bull; €50,000 PURSE</div>
+              <div class="champion-laurel-badge">LAUREL &bull; $50,000 PURSE</div>
               <div class="monolith-base-block base-gold">
                 <span>LEAGUE CHAMPION</span>
               </div>

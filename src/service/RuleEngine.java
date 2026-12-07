@@ -28,7 +28,7 @@ public class RuleEngine {
             violations.add(String.format("Budget Violation: Manager is in debt! Current balance: $%,.0f", player.getBudget()));
         }
 
-        // Rule 2: Incomplete Squad (Minimum 5 required for tactical starting lineup)
+        // Rule 2: Incomplete Squad (Minimum 11 required for tactical starting XI)
         if (player.getSquad().size() < Player.MIN_SQUAD_CAPACITY) {
             violations.add(String.format("Incomplete Squad: Has %d / %d players required.",
                     player.getSquad().size(), Player.MIN_SQUAD_CAPACITY));

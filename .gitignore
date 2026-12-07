@@ -1,0 +1,4 @@
+# Local application progress & save files (kept separate from tracked seed files)
+data/local_save.txt
+data/*.local.txt
+data/*.tmp
